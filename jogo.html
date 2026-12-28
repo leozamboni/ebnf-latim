@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treinador: classificando frases</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<nav class="paginas" aria-label="Páginas">
+  <a href="index.html">Gramática</a>
+  <a href="jogo.html" aria-current="page">Treinador</a>
+  <a href="dicionario.html">Dicionário</a>
+</nav>
+
+<h1>Classificar o latim</h1>
+<p class="subtitulo">Exercícios de análise sintática e morfológica</p>
+
+<p class="resumo">
+  Leia a frase, escolha uma palavra e diga o que ela é.
+  As categorias seguem a <a href="index.html">gramática</a>: função sintática,
+  caso, declinação, conjugação e tempo.
+</p>
+
+<p class="opcoes">
+  Modo:
+  <label><input type="radio" name="modo" value="funcao" checked> função na frase</label>
+  <label><input type="radio" name="modo" value="morfologia"> caso, declinação e verbo</label>
+  <label><input type="radio" name="modo" value="completo"> os dois</label>
+</p>
+<p>
+  <button type="button" id="comecar">Começar</button>
+  <span id="placar"></span>
+</p>
+
+<div id="jogo" hidden>
+  <p id="progresso"></p>
+  <p class="frase" id="frase" lang="la"></p>
+  <p id="traducao"></p>
+  <p id="palavras"></p>
+
+  <form id="formulario" hidden>
+    <p>Palavra: <strong id="alvo" lang="la"></strong></p>
+    <div id="campos"></div>
+    <button type="submit">Conferir</button>
+    <button type="button" id="mostrar">Mostrar resposta</button>
+  </form>
+
+  <div id="resultado" hidden></div>
+  <p><button type="button" id="proxima" hidden>Próxima frase</button></p>
+</div>
+
+<div id="fim" hidden>
+  <h2>Fim</h2>
+  <p id="final"></p>
+  <button type="button" id="reiniciar">Treinar de novo</button>
+</div>
+
+<details>
+  <summary>Lembrete das categorias</summary>
+  <ul>
+    <li><strong>Funções:</strong> sujeito, predicativo, objeto direto, objeto indireto, adjunto, complemento, vocativo, agente da passiva, ablativo absoluto, núcleo verbal.</li>
+    <li><strong>Casos:</strong> nominativo, genitivo, dativo, acusativo, ablativo, vocativo.</li>
+    <li><strong>Declinações:</strong> 1ª puella, 2ª dominus/bellum, 3ª rex/urbs, 4ª manus, 5ª res.</li>
+    <li><strong>Adjetivos:</strong> 1ª classe bonus, -a, -um; 2ª classe fortis, -e.</li>
+    <li><strong>Conjugações:</strong> 1ª amare, 2ª monere, 3ª regere, 3ª em -io capere, 4ª audire; irregulares sum, possum, volo.</li>
+  </ul>
+</details>
+
+<script>
+const FRASES = [
+  {
+    la: "Puella rosam amat.",
+    pt: "A menina ama a rosa.",
+    palavras: [
+      w("Puella", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "1ª" }),
+      w("rosam", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "1ª" }),
+      w("amat", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "1ª" })
+    ]
+  },
+  {
+    la: "Magister discipulos in schola docet.",
+    pt: "O mestre ensina os alunos na escola.",
+    palavras: [
+      w("Magister", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "2ª" }),
+      w("discipulos", "substantivo", "objeto direto", { caso: "acusativo", numero: "plural", decl: "2ª" }),
+      w("in", "preposição", "adjunto", {}),
+      w("schola", "substantivo", "complemento da preposição", { caso: "ablativo", numero: "singular", decl: "1ª" }),
+      w("docet", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "2ª" })
+    ]
+  },
+  {
+    la: "Veni, vidi, vici.",
+    pt: "Vim, vi, venci.",
+    palavras: [
+      w("Veni", "verbo", "núcleo verbal", { pessoa: "1ª", numero: "singular", tempo: "perfeito", modo: "indicativo", voz: "ativa", conj: "4ª" }),
+      w("vidi", "verbo", "núcleo verbal", { pessoa: "1ª", numero: "singular", tempo: "perfeito", modo: "indicativo", voz: "ativa", conj: "2ª" }),
+      w("vici", "verbo", "núcleo verbal", { pessoa: "1ª", numero: "singular", tempo: "perfeito", modo: "indicativo", voz: "ativa", conj: "3ª" })
+    ]
+  },
+  {
+    la: "Cogito, ergo sum.",
+    pt: "Penso, logo existo.",
+    palavras: [
+      w("Cogito", "verbo", "núcleo verbal", { pessoa: "1ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "1ª" }),
+      w("ergo", "conjunção", "ligação", {}),
+      w("sum", "verbo", "núcleo verbal", { pessoa: "1ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "irregular" })
+    ]
+  },
+  {
+    la: "Ars longa, vita brevis.",
+    pt: "A arte é longa, a vida é breve.",
+    palavras: [
+      w("Ars", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "3ª" }),
+      w("longa", "adjetivo", "predicativo", { caso: "nominativo", numero: "singular", classeAdj: "1ª" }),
+      w("vita", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "1ª" }),
+      w("brevis", "adjetivo", "predicativo", { caso: "nominativo", numero: "singular", classeAdj: "2ª" })
+    ]
+  },
+  {
+    la: "Carthago delenda est.",
+    pt: "Cartago deve ser destruída.",
+    palavras: [
+      w("Carthago", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "3ª" }),
+      w("delenda", "particípio", "predicativo", { caso: "nominativo", numero: "singular", tipoPart: "gerundivo" }),
+      w("est", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "irregular" })
+    ]
+  },
+  {
+    la: "Si vis pacem, para bellum.",
+    pt: "Se queres a paz, prepara a guerra.",
+    palavras: [
+      w("Si", "conjunção", "ligação", {}),
+      w("vis", "verbo", "núcleo verbal", { pessoa: "2ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "irregular" }),
+      w("pacem", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "3ª" }),
+      w("para", "verbo", "núcleo verbal", { pessoa: "2ª", numero: "singular", tempo: "presente", modo: "imperativo", voz: "ativa", conj: "1ª" }),
+      w("bellum", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "2ª" })
+    ]
+  },
+  {
+    la: "Arma virumque cano.",
+    pt: "Canto as armas e o varão.",
+    palavras: [
+      w("Arma", "substantivo", "objeto direto", { caso: "acusativo", numero: "plural", decl: "2ª" }),
+      w("virumque", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "2ª", encl: "-que" }),
+      w("cano", "verbo", "núcleo verbal", { pessoa: "1ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "3ª" })
+    ]
+  },
+  {
+    la: "Omnia vincit amor.",
+    pt: "O amor vence tudo.",
+    palavras: [
+      w("Omnia", "adjetivo", "objeto direto", { caso: "acusativo", numero: "plural", classeAdj: "2ª" }),
+      w("vincit", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "3ª" }),
+      w("amor", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "3ª" })
+    ]
+  },
+  {
+    la: "Gallia est omnis divisa in partes tres.",
+    pt: "Toda a Gália está dividida em três partes.",
+    palavras: [
+      w("Gallia", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "1ª" }),
+      w("est", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "irregular" }),
+      w("omnis", "adjetivo", "modificador", { caso: "nominativo", numero: "singular", classeAdj: "2ª" }),
+      w("divisa", "particípio", "predicativo", { caso: "nominativo", numero: "singular", tipoPart: "perfeito" }),
+      w("in", "preposição", "adjunto", {}),
+      w("partes", "substantivo", "complemento da preposição", { caso: "acusativo", numero: "plural", decl: "3ª" }),
+      w("tres", "numeral", "modificador", { caso: "acusativo", numero: "plural" })
+    ]
+  },
+  {
+    la: "Urbs a militibus capta est.",
+    pt: "A cidade foi tomada pelos soldados.",
+    palavras: [
+      w("Urbs", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "3ª" }),
+      w("a", "preposição", "adjunto", {}),
+      w("militibus", "substantivo", "agente da passiva", { caso: "ablativo", numero: "plural", decl: "3ª" }),
+      w("capta", "particípio", "predicativo", { caso: "nominativo", numero: "singular", tipoPart: "perfeito" }),
+      w("est", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "irregular" })
+    ]
+  },
+  {
+    la: "Urbe capta, dux nautas laudavit.",
+    pt: "Tomada a cidade, o chefe louvou os marinheiros.",
+    palavras: [
+      w("Urbe", "substantivo", "ablativo absoluto", { caso: "ablativo", numero: "singular", decl: "3ª" }),
+      w("capta", "particípio", "ablativo absoluto", { caso: "ablativo", numero: "singular", tipoPart: "perfeito" }),
+      w("dux", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "3ª" }),
+      w("nautas", "substantivo", "objeto direto", { caso: "acusativo", numero: "plural", decl: "1ª" }),
+      w("laudavit", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "perfeito", modo: "indicativo", voz: "ativa", conj: "1ª" })
+    ]
+  },
+  {
+    la: "Puer qui librum legit magistrum timet.",
+    pt: "O menino que lê o livro teme o mestre.",
+    palavras: [
+      w("Puer", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "2ª" }),
+      w("qui", "pronome", "sujeito", { caso: "nominativo", numero: "singular", tipoPron: "relativo" }),
+      w("librum", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "2ª" }),
+      w("legit", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "3ª" }),
+      w("magistrum", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "2ª" }),
+      w("timet", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "2ª" })
+    ]
+  },
+  {
+    la: "Scio puellam rosam amare.",
+    pt: "Sei que a menina ama a rosa.",
+    palavras: [
+      w("Scio", "verbo", "núcleo verbal", { pessoa: "1ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "4ª" }),
+      w("puellam", "substantivo", "sujeito do infinitivo", { caso: "acusativo", numero: "singular", decl: "1ª" }),
+      w("rosam", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "1ª" }),
+      w("amare", "infinitivo", "verbo da oração infinitiva", { conj: "1ª", voz: "ativa" })
+    ]
+  },
+  {
+    la: "Quis librum pueri habet?",
+    pt: "Quem tem o livro do menino?",
+    palavras: [
+      w("Quis", "pronome", "sujeito", { caso: "nominativo", numero: "singular", tipoPron: "interrogativo" }),
+      w("librum", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "2ª" }),
+      w("pueri", "substantivo", "complemento", { caso: "genitivo", numero: "singular", decl: "2ª" }),
+      w("habet", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "2ª" })
+    ]
+  },
+  {
+    la: "Amasne me?",
+    pt: "Amas-me?",
+    palavras: [
+      w("Amasne", "verbo", "núcleo verbal", { pessoa: "2ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "1ª", encl: "-ne" }),
+      w("me", "pronome", "objeto direto", { caso: "acusativo", numero: "singular", tipoPron: "pessoal" })
+    ]
+  },
+  {
+    la: "Servus dominum timet.",
+    pt: "O escravo teme o senhor.",
+    palavras: [
+      w("Servus", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "2ª" }),
+      w("dominum", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "2ª" }),
+      w("timet", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "2ª" })
+    ]
+  },
+  {
+    la: "Rex fortis milites vocat.",
+    pt: "O rei forte chama os soldados.",
+    palavras: [
+      w("Rex", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "3ª" }),
+      w("fortis", "adjetivo", "modificador", { caso: "nominativo", numero: "singular", classeAdj: "2ª" }),
+      w("milites", "substantivo", "objeto direto", { caso: "acusativo", numero: "plural", decl: "3ª" }),
+      w("vocat", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "1ª" })
+    ]
+  },
+  {
+    la: "Discipuli libros magistri legunt.",
+    pt: "Os alunos leem os livros do mestre.",
+    palavras: [
+      w("Discipuli", "substantivo", "sujeito", { caso: "nominativo", numero: "plural", decl: "2ª" }),
+      w("libros", "substantivo", "objeto direto", { caso: "acusativo", numero: "plural", decl: "2ª" }),
+      w("magistri", "substantivo", "complemento", { caso: "genitivo", numero: "singular", decl: "2ª" }),
+      w("legunt", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "plural", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "3ª" })
+    ]
+  },
+  {
+    la: "Nautae naves in aqua vident.",
+    pt: "Os marinheiros veem os navios na água.",
+    palavras: [
+      w("Nautae", "substantivo", "sujeito", { caso: "nominativo", numero: "plural", decl: "1ª" }),
+      w("naves", "substantivo", "objeto direto", { caso: "acusativo", numero: "plural", decl: "3ª" }),
+      w("in", "preposição", "adjunto", {}),
+      w("aqua", "substantivo", "complemento da preposição", { caso: "ablativo", numero: "singular", decl: "1ª" }),
+      w("vident", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "plural", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "2ª" })
+    ]
+  },
+  {
+    la: "Magister discipulo librum dat.",
+    pt: "O mestre dá o livro ao aluno.",
+    palavras: [
+      w("Magister", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "2ª" }),
+      w("discipulo", "substantivo", "objeto indireto", { caso: "dativo", numero: "singular", decl: "2ª" }),
+      w("librum", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "2ª" }),
+      w("dat", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "1ª" })
+    ]
+  },
+  {
+    la: "Manus militis longa est.",
+    pt: "A mão do soldado é longa.",
+    palavras: [
+      w("Manus", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "4ª" }),
+      w("militis", "substantivo", "complemento", { caso: "genitivo", numero: "singular", decl: "3ª" }),
+      w("longa", "adjetivo", "predicativo", { caso: "nominativo", numero: "singular", classeAdj: "1ª" }),
+      w("est", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "irregular" })
+    ]
+  },
+  {
+    la: "Spes bona est.",
+    pt: "A esperança é boa.",
+    palavras: [
+      w("Spes", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "5ª" }),
+      w("bona", "adjetivo", "predicativo", { caso: "nominativo", numero: "singular", classeAdj: "1ª" }),
+      w("est", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "irregular" })
+    ]
+  },
+  {
+    la: "Miles fortiter pugnat.",
+    pt: "O soldado luta com bravura.",
+    palavras: [
+      w("Miles", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "3ª" }),
+      w("fortiter", "advérbio", "adjunto", {}),
+      w("pugnat", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "1ª" })
+    ]
+  },
+  {
+    la: "O amice, audi!",
+    pt: "Ó amigo, ouve!",
+    palavras: [
+      w("O", "interjeição", "vocativo", {}),
+      w("amice", "substantivo", "vocativo", { caso: "vocativo", numero: "singular", decl: "2ª" }),
+      w("audi", "verbo", "núcleo verbal", { pessoa: "2ª", numero: "singular", tempo: "presente", modo: "imperativo", voz: "ativa", conj: "4ª" })
+    ]
+  },
+  {
+    la: "Consul urbem regit.",
+    pt: "O cônsul governa a cidade.",
+    palavras: [
+      w("Consul", "substantivo", "sujeito", { caso: "nominativo", numero: "singular", decl: "3ª" }),
+      w("urbem", "substantivo", "objeto direto", { caso: "acusativo", numero: "singular", decl: "3ª" }),
+      w("regit", "verbo", "núcleo verbal", { pessoa: "3ª", numero: "singular", tempo: "presente", modo: "indicativo", voz: "ativa", conj: "3ª" })
+    ]
+  }
+];
+
+const OPCOES = {
+  classe: ["substantivo", "adjetivo", "pronome", "numeral", "verbo", "infinitivo", "particípio", "preposição", "conjunção", "advérbio", "interjeição"],
+  funcao: ["sujeito", "predicativo", "objeto direto", "objeto indireto", "adjunto", "complemento", "complemento da preposição", "vocativo", "agente da passiva", "ablativo absoluto", "núcleo verbal", "sujeito do infinitivo", "verbo da oração infinitiva", "modificador", "ligação"],
+  caso: ["nominativo", "genitivo", "dativo", "acusativo", "ablativo", "vocativo"],
+  numero: ["singular", "plural"],
+  decl: ["1ª", "2ª", "3ª", "4ª", "5ª"],
+  classeAdj: ["1ª", "2ª"],
+  conj: ["1ª", "2ª", "3ª", "3ª em -io", "4ª", "irregular"],
+  pessoa: ["1ª", "2ª", "3ª"],
+  tempo: ["presente", "imperfeito", "futuro", "perfeito", "mais-que-perfeito", "futuro perfeito"],
+  modo: ["indicativo", "subjuntivo", "imperativo"],
+  voz: ["ativa", "passiva"],
+  tipoPron: ["pessoal", "relativo", "interrogativo", "demonstrativo", "possessivo"],
+  tipoPart: ["presente", "perfeito", "futuro", "gerundivo"],
+  encl: ["nenhuma", "-que", "-ve", "-ne"]
+};
+
+const ROTULO = {
+  classe: "Classe",
+  funcao: "Função na frase",
+  caso: "Caso",
+  numero: "Número",
+  decl: "Declinação",
+  classeAdj: "Classe do adjetivo",
+  conj: "Conjugação",
+  pessoa: "Pessoa",
+  tempo: "Tempo",
+  modo: "Modo",
+  voz: "Voz",
+  tipoPron: "Tipo de pronome",
+  tipoPart: "Tipo de particípio",
+  encl: "Enclítica"
+};
+
+function w(forma, classe, funcao, extra) {
+  return Object.assign({ forma, classe, funcao, encl: "nenhuma" }, extra);
+}
+
+function embaralhar(lista) {
+  const a = lista.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function camposDaPalavra(p, modo) {
+  const campos = ["classe"];
+  if (modo !== "morfologia") campos.push("funcao");
+  if (modo === "funcao") {
+    if (p.encl !== "nenhuma") campos.push("encl");
+    return campos;
+  }
+  if (p.classe === "substantivo") campos.push("caso", "numero", "decl");
+  if (p.classe === "adjetivo") campos.push("caso", "numero", "classeAdj");
+  if (p.classe === "pronome") campos.push("caso", "numero", "tipoPron");
+  if (p.classe === "numeral" && p.caso) campos.push("caso", "numero");
+  if (p.classe === "verbo") campos.push("pessoa", "numero", "tempo", "modo", "voz", "conj");
+  if (p.classe === "infinitivo") campos.push("conj", "voz");
+  if (p.classe === "particípio") campos.push("caso", "numero", "tipoPart");
+  if (p.encl !== "nenhuma" || modo !== "funcao") {
+    if (!campos.includes("encl") && (p.encl !== "nenhuma" || ["substantivo", "adjetivo", "verbo", "pronome"].includes(p.classe)))
+      campos.push("encl");
+  }
+  return campos;
+}
+
+const estado = {
+  modo: "funcao",
+  frases: [],
+  iFrase: 0,
+  iPalavra: -1,
+  pontos: 0,
+  total: 0,
+  feitas: new Set()
+};
+
+const $ = (id) => document.getElementById(id);
+
+function atualizarPlacar() {
+  $("placar").textContent = estado.total
+    ? "Pontos: " + estado.pontos + " / " + estado.total
+    : "";
+}
+
+function comecar() {
+  estado.modo = document.querySelector("input[name=modo]:checked").value;
+  estado.frases = embaralhar(FRASES).slice(0, 8);
+  estado.iFrase = 0;
+  estado.pontos = 0;
+  estado.total = 0;
+  $("fim").hidden = true;
+  $("jogo").hidden = false;
+  mostrarFrase();
+}
+
+function mostrarFrase() {
+  const f = estado.frases[estado.iFrase];
+  estado.feitas = new Set();
+  estado.iPalavra = -1;
+  $("progresso").textContent = "Frase " + (estado.iFrase + 1) + " de " + estado.frases.length;
+  $("frase").textContent = f.la;
+  $("traducao").textContent = f.pt;
+  $("formulario").hidden = true;
+  $("resultado").hidden = true;
+  $("proxima").hidden = true;
+  const caixa = $("palavras");
+  caixa.replaceChildren();
+  f.palavras.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "palavra";
+    b.lang = "la";
+    b.textContent = p.forma;
+    b.addEventListener("click", () => escolher(i));
+    caixa.appendChild(b);
+  });
+  atualizarPlacar();
+}
+
+function escolher(i) {
+  if (estado.feitas.has(i)) return;
+  estado.iPalavra = i;
+  const p = estado.frases[estado.iFrase].palavras[i];
+  [...$("palavras").children].forEach((b, k) => b.classList.toggle("atual", k === i));
+  $("alvo").textContent = p.forma;
+  const campos = $("campos");
+  campos.replaceChildren();
+  camposDaPalavra(p, estado.modo).forEach((chave) => {
+    const lab = document.createElement("label");
+    lab.textContent = ROTULO[chave];
+    const sel = document.createElement("select");
+    sel.name = chave;
+    sel.required = true;
+    const vazio = document.createElement("option");
+    vazio.value = "";
+    vazio.textContent = "—";
+    sel.appendChild(vazio);
+    OPCOES[chave].forEach((op) => {
+      const o = document.createElement("option");
+      o.value = op;
+      o.textContent = op;
+      sel.appendChild(o);
+    });
+    lab.appendChild(sel);
+    campos.appendChild(lab);
+  });
+  $("formulario").hidden = false;
+  $("resultado").hidden = true;
+}
+
+function conferir(mostrar) {
+  const p = estado.frases[estado.iFrase].palavras[estado.iPalavra];
+  const campos = camposDaPalavra(p, estado.modo);
+  const linhas = [];
+  let acertos = 0;
+  campos.forEach((chave) => {
+    const sel = $("formulario").elements[chave];
+    const dada = mostrar ? "" : sel.value;
+    const ok = dada === p[chave];
+    estado.total++;
+    if (ok && !mostrar) { estado.pontos++; acertos++; }
+    const li = document.createElement("li");
+    li.className = ok && !mostrar ? "certo" : "errado";
+    li.textContent = ROTULO[chave] + ": " + (mostrar ? p[chave] : (ok ? dada : (dada || "sem resposta") + " → " + p[chave]));
+    if (mostrar) li.className = "";
+    linhas.push(li);
+  });
+  const box = $("resultado");
+  box.replaceChildren();
+  const titulo = document.createElement("p");
+  if (mostrar) titulo.textContent = "Resposta de " + p.forma + ":";
+  else titulo.textContent = acertos === campos.length ? "Tudo certo nesta palavra." : acertos + " de " + campos.length + " nesta palavra.";
+  const ul = document.createElement("ul");
+  linhas.forEach((li) => ul.appendChild(li));
+  box.appendChild(titulo);
+  box.appendChild(ul);
+  box.hidden = false;
+  $("formulario").hidden = true;
+  estado.feitas.add(estado.iPalavra);
+  const botao = $("palavras").children[estado.iPalavra];
+  botao.classList.remove("atual");
+  botao.classList.add("feita");
+  botao.disabled = true;
+  atualizarPlacar();
+  if (estado.feitas.size === estado.frases[estado.iFrase].palavras.length) {
+    $("proxima").hidden = false;
+    $("proxima").textContent = estado.iFrase + 1 === estado.frases.length ? "Ver resultado" : "Próxima frase";
+  }
+}
+
+$("comecar").addEventListener("click", comecar);
+$("reiniciar").addEventListener("click", () => { $("fim").hidden = true; comecar(); });
+$("formulario").addEventListener("submit", (e) => { e.preventDefault(); conferir(false); });
+$("mostrar").addEventListener("click", () => conferir(true));
+$("proxima").addEventListener("click", () => {
+  if (estado.iFrase + 1 === estado.frases.length) {
+    $("jogo").hidden = true;
+    $("fim").hidden = false;
+    $("final").textContent = "Você fez " + estado.pontos + " de " + estado.total + ".";
+    return;
+  }
+  estado.iFrase++;
+  mostrarFrase();
+});
+</script>
+
+</body>
+</html>

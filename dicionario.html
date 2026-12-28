@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicionário de latim</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<nav class="paginas" aria-label="Páginas">
+  <a href="index.html">Gramática</a>
+  <a href="jogo.html">Treinador</a>
+  <a href="dicionario.html" aria-current="page">Dicionário</a>
+</nav>
+
+<h1>Dicionário de latim</h1>
+<p class="subtitulo" id="resumo"></p>
+
+<p>
+  <label for="busca">Buscar:</label>
+  <input type="search" id="busca" autocomplete="off" autocapitalize="off" spellcheck="false">
+</p>
+<p class="opcoes">
+  <label><input type="radio" name="onde" value="latim" checked> palavra em latim</label>
+  <label><input type="radio" name="onde" value="definicao"> na definição</label>
+</p>
+<p class="opcoes">
+  <label>Classe:
+    <select id="classe"><option value="">todas</option></select>
+  </label>
+  <label><input type="checkbox" id="so-pt"> só com definição em português</label>
+</p>
+<p id="letras"></p>
+
+<p id="contagem" aria-live="polite"></p>
+<dl id="lista"></dl>
+<p><button type="button" id="mais" hidden>Mostrar mais</button></p>
+
+<h2>Como usar</h2>
+<ul>
+  <li>A busca aceita formas flexionadas: <i lang="la">pacem</i> encontra <i lang="la">pax</i>, <i lang="la">amat</i> encontra <i lang="la">amo</i> e <i lang="la">virumque</i> encontra <i lang="la">vir</i>. Algumas formas irregulares ou raras podem não ser reconhecidas.</li>
+  <li><i>i</i> e <i>j</i> são equivalentes na busca, assim como <i>u</i> e <i>v</i>. Acentos e mácrons são ignorados.</li>
+  <li>Quando a palavra não tem definição em português, só aparece a definição em inglês, marcada com <span class="ingles">[en]</span>.</li>
+</ul>
+
+<h2>Fontes</h2>
+<ul>
+  <li><a href="https://github.com/mk270/whitakers-words">Whitaker's Words</a>, © William A. Whitaker, de uso livre: a maior parte dos verbetes, as formas e as definições em inglês.</li>
+  <li><a href="https://pt.wiktionary.org/">Wikcionário</a> em português, extraído por <a href="https://kaikki.org/ptwiktionary/">kaikki.org</a>, sob licença <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a>: a maior parte das definições em português, aqui reunidas e resumidas.</li>
+  <li>As definições em português dos pronomes e de algumas palavras usadas na gramática e no treinador foram escritas para esta página.</li>
+</ul>
+
+<script src="dicionario-dados.js"></script>
+<script>
+const CLASSES = {
+  s: "substantivo", a: "adjetivo", v: "verbo", d: "advérbio", p: "pronome", n: "numeral",
+  m: "preposição", c: "conjunção", i: "interjeição", l: "locução", o: "afixo ou abreviatura"
+};
+const EPOCAS = {
+  A: "arcaico", B: "latim antigo", C: "clássico", D: "tardio", E: "séc. VI–X",
+  F: "medieval", G: "séc. XVI–XVIII", H: "moderno"
+};
+const FREQUENCIA = "ABCDEFIN"; // da mais comum à mais rara
+const POR_PAGINA = 50;
+
+const $ = (id) => document.getElementById(id);
+
+function semAcento(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function normalizar(s) {
+  return semAcento(s).replace(/æ/g, "ae").replace(/œ/g, "oe").replace(/j/g, "i").replace(/v/g, "u")
+    .replace(/^-/, "").replace(/\s+/g, " ").trim();
+}
+
+const VERBETES = DICIONARIO.map(([verbete, formas, classe, info, epoca, freq, pt, en, outra]) => {
+  const chave = normalizar(verbete);
+  const partes = (formas || "").replace(/us (sum|est)\b/g, "us").replace(/\b(comp|sup|ord|distr|adv|gen)\. /g, "").split(/[^\p{L}]+/u);
+  return {
+    verbete, formas: formas || verbete, classe, info, epoca, pt, en, outra, chave,
+    peso: FREQUENCIA.indexOf(freq),
+    partes: [...partes, outra || ""].filter((p) => p.length > 1).map(normalizar),
+    texto: null, flexoes: null
+  };
+});
+
+// Desinências, já com v escrito como u
+const lista = (s) => s.split(" ");
+const junta = (prefixo, fins) => fins.map((f) => prefixo + f);
+const ATIVA = lista("m s t mus tis nt");
+const PASSIVA = lista("r ris re tur mur mini ntur");
+const PESSOAIS = [...ATIVA, ...PASSIVA];
+const DECL = {
+  1: lista("a ae am as arum is"),
+  2: lista("us um i o orum is os e a"),
+  3: lista("is i em im e es um ium ibus a ia"),
+  4: lista("us ui um u uum ibus ua"),
+  5: lista("es ei em e erum ebus")
+};
+const ADJ_1 = lista("us a um i ae o orum arum is am os as e");
+const ADJ_2 = lista("is e i em es ia ium ibus iter");
+const COMPARATIVO = lista("or us oris ori orem ore ores ora orum oribus");
+const PERFEITO = [
+  ...lista("i isti it imus istis erunt ere ero eris erit erimus eritis erint isse"),
+  ...junta("era", ATIVA), ...junta("eri", ATIVA), ...junta("isse", ATIVA)
+];
+const SUPINO = [...ADJ_1, "u", ...junta("ur", ADJ_1)];
+const nominais = (v) => [v + "ns", ...junta(v + "nt", DECL[3]), ...junta(v + "nd", ADJ_1)];
+const FUTURO_B = lista("bo bis bit bimus bitis bunt bor beris bere bitur bimur bimini buntur");
+const conj12 = (v, subj) => [
+  "", ...junta(v, [...PESSOAIS.slice(1), "", "te", "to", "re", "ri"]), ...junta(v + "ba", PESSOAIS),
+  ...junta(v, FUTURO_B), ...junta(subj, PESSOAIS), ...junta(v + "re", PESSOAIS), ...nominais(v)
+];
+const conj34 = (i) => [
+  ...junta(i, lista("o or unt untur")), ...junta(i + "eba", PESSOAIS), ...junta(i + "a", PESSOAIS),
+  ...junta(i + "e", PESSOAIS.slice(1)), ...nominais(i + "e")
+];
+const PRES_3 = [
+  ...lista("is it imus itis eris ere itur imur imini e ite ito i"), ...junta("ere", PESSOAIS)
+];
+const CONJ = {
+  1: [...conj12("a", "e").slice(1), "o", "or"],
+  2: [...conj12("e", "ea").slice(1), "eo", "eor"],
+  3: [...PRES_3, ...conj34("")],
+  "3io": [...PRES_3, ...conj34("i")],
+  4: [...junta("i", [...PESSOAIS.slice(1), "", "te", "to", "re", "ri"]), ...junta("ire", PESSOAIS), ...conj34("i")]
+};
+// Irregulares, pelo fim do infinitivo; servem também para os compostos (abeo, adfero...)
+const IRREGULARES = {
+  ire: [...lista("eo is it imus itis eunt i ite ire itur eatur iens"), ...junta("iba", PESSOAIS), ...junta("i", FUTURO_B),
+    ...junta("ea", ATIVA), ...junta("ire", ATIVA), ...junta("eunt", DECL[3]), ...junta("eund", ADJ_1)],
+  ferre: junta("fer", [...lista("o s t imus tis unt or ris tur imur imini untur te re ri"), "", ...junta("re", PESSOAIS), ...conj34("")]),
+  posse: [...lista("possum potes potest possumus potestis possunt potero poteris poterit poterimus poteritis poterunt posse"),
+    ...junta("potera", ATIVA), ...junta("possi", ATIVA), ...junta("posse", ATIVA)],
+  esse: [...lista("sum es est sumus estis sunt ero eris erit erimus eritis erunt esse este esto fore"),
+    ...junta("era", ATIVA), ...junta("si", ATIVA), ...junta("esse", ATIVA), ...junta("fore", ATIVA)],
+  uelle: [...lista("uolo uis uult uolumus uultis uolunt uelle uolens"), ...junta("uoleba", ATIVA),
+    ...lista("uolam uoles uolet uolemus uoletis uolent"), ...junta("ueli", ATIVA), ...junta("uelle", ATIVA)],
+  fieri: [...lista("fio fis fit fimus fitis fiunt fieri fi fite"), ...junta("fieba", ATIVA), ...junta("fia", ATIVA),
+    ...junta("fie", ATIVA), ...junta("fiere", ATIVA)]
+};
+const PRONOMES = {
+  hic: "huius huic hunc hanc hac hi hae horum harum his hos has",
+  ille: "illius illi illum illam illo illae illorum illarum illis illos illas",
+  is: "eius ei eum eam eo ii eae eorum earum eis iis eos eas",
+  iste: "istius isti istum istam isto istae istorum istarum istis istos istas",
+  ipse: "ipsius ipsi ipsum ipsam ipso ipsae ipsorum ipsarum ipsis ipsos ipsas",
+  idem: "eiusdem eidem eundem eandem eodem eorundem earundem eisdem isdem iisdem eosdem easdem",
+  qui: "cuius cui quem quam quo qua quorum quarum quibus quos quas",
+  quis: "cuius cui quem quo",
+  aliquis: "alicuius alicui aliquem aliquo aliquibus"
+};
+
+const semFim = (palavra, fim) => palavra && palavra.endsWith(fim) ? palavra.slice(0, palavra.length - fim.length) : null;
+
+// Lista de [radical, desinências possíveis] de um verbete
+function flexoes(v) {
+  const r = [];
+  const add = (radical, fins) => { if (radical !== null && radical !== undefined) r.push([radical, new Set(fins)]); };
+  const f = v.formas.split(/, |; /).map((x) => normalizar(x.replace(/\(i\)$/, "").replace(/ \(ii\)$/, "")));
+  if (v.classe === "s") {
+    const d = v.info[0];
+    if (!DECL[d] || !f[1]) return r;
+    const fins = v.info.includes("plural") ? { 1: ["arum"], 2: ["orum"], 3: ["ium", "um"], 4: ["uum"], 5: ["erum"] }[d]
+      : { 1: ["ae", "es"], 2: ["i"], 3: ["is"], 4: ["us"], 5: ["ei"] }[d];
+    for (const fim of fins) {
+      const radical = semFim(f[1], fim);
+      if (radical !== null) { add(radical, DECL[d]); break; }
+    }
+    if (d === "2" && /\(i\)$/.test(v.formas)) add(f[1], DECL[2]);
+  } else if (v.classe === "a" || v.classe === "n") {
+    for (const x of f) {
+      if (x.startsWith("comp. ")) add(semFim(x.slice(6), "or"), COMPARATIVO);
+      else if (/^(sup|ord)\. /.test(x)) add(semFim(x.slice(5), "us"), ADJ_1);
+      else if (x.startsWith("distr. ")) add(semFim(x.slice(7), "i"), ADJ_1);
+      else if (x.startsWith("gen. ") && v.info[0] === "2") add(semFim(x.slice(5), "is"), DECL[3]);
+    }
+    if (v.verbete === "unus") add("un", [...ADJ_1, "ius"]);
+    else if (v.verbete === "duo") add("du", lista("o ae orum arum obus abus os as"));
+    else if (v.verbete === "tres") add("tr", lista("es ia ium ibus is"));
+    else if (v.classe === "n" && f[1] === "ae") add(semFim(f[0], "i"), ADJ_1); // ducenti, -ae, -a
+    else if (v.info[0] === "2") add(semFim(f[2] || "", "e") ?? semFim(f[1] || "", "e"), ADJ_2);
+    else add(semFim(f[1] || "", "a"), v.verbete.endsWith("er") ? [...ADJ_1, "ius"] : ADJ_1);
+    if (v.formas.includes("-ius")) add(semFim(f[1] || "", "a"), ["ius"]);
+    if (v.info === "comparativo") add(semFim(f[0], "or"), COMPARATIVO);
+  } else if (v.classe === "v" && f.length > 1) {
+    const irregular = v.info.startsWith("irregular") && Object.keys(IRREGULARES).find((k) => f[1].endsWith(k));
+    const c = v.info.includes("em -io") ? "3io" : v.info[0];
+    if (irregular) add(semFim(f[1], irregular), IRREGULARES[irregular]);
+    else if (CONJ[c]) {
+      const fins = { 1: ["are", "ari"], 2: ["ere", "eri"], 3: ["ere", "i"], "3io": ["ere", "i"], 4: ["ire", "iri"] }[c];
+      add(semFim(f[1], fins[0]) ?? semFim(f[1], fins[1]), CONJ[c]);
+    }
+    for (const x of v.info.includes("só no perfeito") ? [f[0], f[2]] : f.slice(2)) {
+      const y = (x || "").replace(/ (sum|est)$/, "");
+      if (y.endsWith("urus")) add(semFim(y, "us"), ADJ_1);
+      else if (y.endsWith("us")) add(semFim(y, "us"), SUPINO);
+      else if (y.endsWith("i")) {
+        const radical = semFim(y, "i");
+        add(radical, PERFEITO);
+        if (radical.endsWith("iu")) add(radical.slice(0, -1), PERFEITO); // audivi → audii
+      } else if (y.endsWith("it")) add(semFim(y, "it"), PERFEITO);
+    }
+  } else if (v.classe === "p" && PRONOMES[v.verbete]) {
+    add("", lista(PRONOMES[v.verbete]));
+  }
+  return r;
+}
+
+function flexiona(v, q) {
+  if (!v.flexoes) v.flexoes = flexoes(v);
+  return v.flexoes.some(([radical, fins]) => q.startsWith(radical) && fins.has(q.slice(radical.length)));
+}
+
+let resultado = [];
+let mostrados = 0;
+let letra = "";
+
+function filtrar() {
+  const classe = $("classe").value;
+  const soPt = $("so-pt").checked;
+  return VERBETES.filter((v) => (!classe || v.classe === classe) && (!soPt || v.pt));
+}
+
+// 0: verbete exato; 1: forma principal ou flexionada; 2: começo do verbete; 3: começo de uma forma
+function nivelLatim(v, q) {
+  if (v.chave === q) return 0;
+  if (v.partes.includes(q) || flexiona(v, q)) return 1;
+  if (v.chave.startsWith(q)) return 2;
+  if (v.partes.some((p) => p.startsWith(q))) return 3;
+  return -1;
+}
+
+function buscarLatim(base, q) {
+  return base.map((v) => [nivelLatim(v, q), v]).filter(([n]) => n >= 0)
+    .sort((a, b) => Math.max(a[0], 1) - Math.max(b[0], 1) || (a[0] < 2 ? a[1].peso - b[1].peso || a[0] - b[0] : 0));
+}
+
+function buscarDefinicao(base, q) {
+  const termo = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const palavra = new RegExp("(?<![\\p{L}])" + termo + "(?![\\p{L}])", "u");
+  const inicio = new RegExp("^(\\([^)]*\\) )?" + termo + "(?![\\p{L}])", "u");
+  const achados = [];
+  for (const v of base) {
+    if (!v.texto) v.texto = [semAcento(v.pt), semAcento(v.en)];
+    const [pt, en] = v.texto;
+    if (!palavra.test(pt) && !palavra.test(en)) continue;
+    const nivel = inicio.test(pt) ? 0 : palavra.test(pt) ? 1 : inicio.test(en) ? 2 : 3;
+    achados.push([nivel, v]);
+  }
+  return achados.sort((a, b) => a[0] - b[0] || a[1].peso - b[1].peso).map(([, v]) => v);
+}
+
+function atualizar() {
+  const digitado = $("busca").value.trim();
+  const base = filtrar();
+  const total = (n) => n.toLocaleString("pt-BR") + (n === 1 ? " verbete" : " verbetes");
+  let aviso = "";
+  if (digitado) {
+    if (document.querySelector("input[name=onde]:checked").value === "definicao") {
+      resultado = buscarDefinicao(base, semAcento(digitado));
+    } else {
+      const q = normalizar(digitado);
+      let achados = q ? buscarLatim(base, q) : [];
+      // Sem correspondência exata: pode ser palavra + enclítica (virumque, amasne)
+      const semEnclitica = q.replace(/(que|ne|ue)$/, "");
+      if (semEnclitica !== q && semEnclitica.length > 1 && !achados.some(([n]) => n < 2)) {
+        const outros = buscarLatim(base, semEnclitica).filter(([n]) => n < 2);
+        if (outros.length) {
+          achados = outros;
+          const corte = digitado.length - (q.length - semEnclitica.length);
+          aviso = "“" + digitado.slice(0, corte) + "” + enclítica -" + digitado.slice(corte) + ": ";
+        }
+      }
+      resultado = achados.map(([, v]) => v);
+    }
+  } else {
+    resultado = letra ? base.filter((v) => v.chave.startsWith(letra)) : base;
+  }
+  $("contagem").textContent = aviso + (resultado.length ? total(resultado.length) + "." : "Nenhum verbete encontrado.");
+  for (const b of $("letras").children) b.setAttribute("aria-pressed", String(!digitado && b.value === letra));
+  $("lista").replaceChildren();
+  mostrados = 0;
+  mostrarMais();
+}
+
+function elemento(tag, texto, classe, lang) {
+  const e = document.createElement(tag);
+  e.textContent = texto;
+  if (classe) e.className = classe;
+  if (lang) e.lang = lang;
+  return e;
+}
+
+function mostrarMais() {
+  const bloco = document.createDocumentFragment();
+  for (const v of resultado.slice(mostrados, mostrados + POR_PAGINA)) {
+    const dt = document.createElement("dt");
+    dt.append(elemento("b", v.verbete, "", "la"));
+    let formas = v.formas === v.verbete ? "" : v.formas;
+    if (v.outra && v.classe === "s") formas += "; pl. " + v.outra;
+    if (formas) dt.append(" ", elemento("span", "(" + formas + ")", "", "la"));
+    const info = [CLASSES[v.classe], v.info, EPOCAS[v.epoca]].filter(Boolean).join(", ");
+    dt.append(" ", elemento("i", info, "info"));
+    bloco.append(dt);
+    if (v.pt) bloco.append(elemento("dd", v.pt));
+    if (v.en) {
+      const dd = elemento("dd", "[en] ", "ingles");
+      dd.append(elemento("span", v.en, "", "en"));
+      bloco.append(dd);
+    }
+  }
+  $("lista").append(bloco);
+  mostrados = Math.min(mostrados + POR_PAGINA, resultado.length);
+  $("mais").hidden = mostrados >= resultado.length;
+}
+
+for (const [valor, nome] of Object.entries(CLASSES)) $("classe").add(new Option(nome, valor));
+
+// Na busca, j equivale a i e v equivale a u; por isso J e V não têm botão próprio
+for (const l of ["", ..."abcdefghiklmnopqrstuxyz"]) {
+  const b = elemento("button", l ? { i: "I/J", u: "U/V" }[l] || l.toUpperCase() : "Todas");
+  b.type = "button";
+  b.value = l;
+  b.addEventListener("click", () => { letra = l; $("busca").value = ""; atualizar(); });
+  $("letras").append(b);
+}
+
+const comPt = VERBETES.filter((v) => v.pt).length;
+$("resumo").textContent = VERBETES.length.toLocaleString("pt-BR") + " verbetes, " +
+  comPt.toLocaleString("pt-BR") + " deles com definição em português. Os demais têm definição em inglês.";
+
+let espera;
+$("busca").addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(atualizar, 150); });
+$("classe").addEventListener("change", atualizar);
+$("so-pt").addEventListener("change", atualizar);
+document.querySelectorAll("input[name=onde]").forEach((r) => r.addEventListener("change", atualizar));
+$("mais").addEventListener("click", mostrarMais);
+atualizar();
+</script>
+
+</body>
+</html>

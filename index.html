@@ -4,22 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EBNF do Latim</title>
-<style>
-  body { max-width: 60rem; margin: 2rem auto; padding: 0 1rem; font-family: serif; line-height: 1.5; }
-  pre { padding: 1rem; border: 1px solid #ccc; overflow-x: auto; line-height: 1.4; }
-</style>
+<link rel="stylesheet" href="estilo.css">
 </head>
-<body>
+<body class="larga">
+
+<nav class="paginas" aria-label="Páginas">
+  <a href="index.html" aria-current="page">Gramática</a>
+  <a href="jogo.html">Treinador</a>
+  <a href="dicionario.html">Dicionário</a>
+</nav>
 
 <h1>EBNF do Latim</h1>
+<p class="subtitulo">Uma gramática formal simplificada do latim clássico</p>
 
-<p>
+<p class="resumo">
+  <strong>Resumo.</strong>
   Gramática simplificada do latim clássico em EBNF (Extended Backus-Naur Form),
   com notação baseada na ISO/IEC 14977. O símbolo inicial é <code>texto</code>.
 </p>
 
 <h2>Sumário</h2>
-<ol>
+<ol class="sumario">
   <li><a href="#notacao">Notação e convenções</a></li>
   <li><a href="#sintaxe">Sintaxe: texto, períodos e orações</a></li>
   <li><a href="#sintagmas">Sintagmas nominais</a></li>
