@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBNF do Latim</title>
+<style>
+  body { max-width: 60rem; margin: 2rem auto; padding: 0 1rem; font-family: serif; line-height: 1.5; }
+  pre { padding: 1rem; border: 1px solid #ccc; overflow-x: auto; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<h1>EBNF do Latim</h1>
+
+<p>
+  Gramática simplificada do latim clássico em EBNF (Extended Backus-Naur Form),
+  com notação baseada na ISO/IEC 14977. O símbolo inicial é <code>texto</code>.
+</p>
+
+<h2>Sumário</h2>
+<ol>
+  <li><a href="#notacao">Notação e convenções</a></li>
+  <li><a href="#sintaxe">Sintaxe: texto, períodos e orações</a></li>
+  <li><a href="#sintagmas">Sintagmas nominais</a></li>
+  <li><a href="#substantivos">Substantivos</a></li>
+  <li><a href="#adjetivos">Adjetivos</a></li>
+  <li><a href="#pronomes">Pronomes e numerais</a></li>
+  <li><a href="#verbos">Verbos</a></li>
+  <li><a href="#invariaveis">Palavras invariáveis</a></li>
+  <li><a href="#lexico">Léxico (amostra)</a></li>
+  <li><a href="#fonologia">Alfabeto e sílaba</a></li>
+  <li><a href="#exemplos">Exemplos</a></li>
+  <li><a href="#limitacoes">Limitações</a></li>
+</ol>
+
+<h2 id="notacao">1. Notação e convenções</h2>
+<pre>
+=        definição            ;        fim da regra
+,        concatenação         |        alternativa
+[ ... ]  opcional             { ... }  zero ou mais repetições
+( ... )  agrupamento          " ... "  terminal
+(* *)    comentário
+</pre>
+<ul>
+  <li>Nas seções 2 e 3, a vírgula separa palavras, com espaço implícito entre elas. As enclíticas (<code>que</code>, <code>ve</code>, <code>ne</code>) são exceção: unem-se à palavra anterior.</li>
+  <li>Nas demais seções, a vírgula une partes da mesma palavra, sem espaço.</li>
+  <li>Maiúsculas e minúsculas são equivalentes, e as vogais longas (ā, ē, ī, ō, ū) são escritas sem mácron.</li>
+  <li>Casos: <code>nom</code> nominativo, <code>gen</code> genitivo, <code>dat</code> dativo, <code>acc</code> acusativo, <code>abl</code> ablativo, <code>voc</code> vocativo.</li>
+</ul>
+
+<h2 id="sintaxe">2. Sintaxe: texto, períodos e orações</h2>
+<pre class="ebnf">
+texto               = periodo, { periodo } ;
+
+periodo             = oracao_composta, ( "." | "!" )
+                    | interrogativa, "?" ;
+
+oracao_composta     = oracao, { ligacao, oracao } ;
+ligacao             = [ "," ], conj_coordenativa
+                    | "," | ";" | ":" ;
+
+interrogativa       = [ palavra_interrogativa ], oracao
+                    | verbo_finito, "ne", { constituinte } ;
+palavra_interrogativa = particula_interrogativa
+                    | adverbio_interrogativo
+                    | pron_interrogativo ;
+
+(* A ordem das palavras é livre: os constituintes podem vir
+   antes ou depois do verbo, e o sujeito pode ser omitido. *)
+oracao              = oracao_verbal | oracao_nominal ;
+oracao_verbal       = { constituinte }, nucleo_verbal, { constituinte } ;
+oracao_nominal      = sn_nom, predicativo ;      (* "esse" subentendido *)
+
+nucleo_verbal       = verbo_finito
+                    | participio_nom, forma_sum  (* voz passiva perfeita e perífrases *)
+                    | verbo_modal, infinitivo
+                    | infinitivo, verbo_modal
+                    | imperativo ;
+
+constituinte        = constituinte_simples
+                    | oracao_infinitiva
+                    | oracao_subordinada ;
+
+constituinte_simples = sujeito
+                    | predicativo
+                    | objeto_direto
+                    | objeto_indireto
+                    | adjunto
+                    | vocativo ;
+
+sujeito             = sn_nom ;
+predicativo         = sn_nom | participio_nom ;
+objeto_direto       = sn_acc ;
+objeto_indireto     = sn_dat ;
+vocativo            = [ "," ], [ "o" ], sn_voc, [ "," ] ;
+
+adjunto             = adverbio
+                    | sintagma_preposicional
+                    | sn_abl                     (* meio, modo, tempo, causa *)
+                    | ablativo_absoluto ;
+
+sintagma_preposicional = prep_acc, sn_acc
+                    | prep_abl, sn_abl ;         (* inclui o agente: a/ab + ablativo *)
+ablativo_absoluto   = sn_abl, participio_abl, [ "," ]
+                    | participio_abl, sn_abl, [ "," ] ;
+
+(* Acusativo com infinitivo: o sujeito do infinitivo é um sn_acc. *)
+oracao_infinitiva   = { constituinte_simples }, infinitivo, { constituinte_simples } ;
+
+oracao_subordinada  = [ "," ], conj_subordinativa, oracao_verbal, [ "," ] ;
+
+oracao_relativa     = [ "," ], pron_relativo, oracao_verbal, [ "," ]
+                    | [ "," ], prep_acc, pron_relativo_acc, oracao_verbal, [ "," ]
+                    | [ "," ], prep_abl, pron_relativo_abl, oracao_verbal, [ "," ] ;
+</pre>
+
+<h2 id="sintagmas">3. Sintagmas nominais</h2>
+<pre class="ebnf">
+sn_nom    = grupo_nom, { conj_aditiva, grupo_nom | grupo_nom, enclitica } ;
+sn_gen    = grupo_gen, { conj_aditiva, grupo_gen | grupo_gen, enclitica } ;
+sn_dat    = grupo_dat, { conj_aditiva, grupo_dat | grupo_dat, enclitica } ;
+sn_acc    = grupo_acc, { conj_aditiva, grupo_acc | grupo_acc, enclitica } ;
+sn_abl    = grupo_abl, { conj_aditiva, grupo_abl | grupo_abl, enclitica } ;
+sn_voc    = { adjetivo_voc }, substantivo_voc, { adjetivo_voc } ;
+
+grupo_nom = { modificador_nom | sn_gen }, nucleo_nom, { modificador_nom | complemento } ;
+grupo_gen = { modificador_gen },          nucleo_gen, { modificador_gen | complemento } ;
+grupo_dat = { modificador_dat | sn_gen }, nucleo_dat, { modificador_dat | complemento } ;
+grupo_acc = { modificador_acc | sn_gen }, nucleo_acc, { modificador_acc | complemento } ;
+grupo_abl = { modificador_abl | sn_gen }, nucleo_abl, { modificador_abl | complemento } ;
+
+complemento = sn_gen | oracao_relativa ;
+
+(* Adjetivos e demonstrativos também podem ser núcleo: "omnia", "ille". *)
+nucleo_nom = substantivo_nom | pron_pessoal_nom | adjetivo_nom | demonstrativo_nom ;
+nucleo_gen = substantivo_gen | pron_pessoal_gen | adjetivo_gen | demonstrativo_gen ;
+nucleo_dat = substantivo_dat | pron_pessoal_dat | adjetivo_dat | demonstrativo_dat ;
+nucleo_acc = substantivo_acc | pron_pessoal_acc | adjetivo_acc | demonstrativo_acc ;
+nucleo_abl = substantivo_abl | pron_pessoal_abl | adjetivo_abl | demonstrativo_abl ;
+
+modificador_nom = adjetivo_nom | demonstrativo_nom | possessivo_nom | numeral_nom | participio_nom ;
+modificador_gen = adjetivo_gen | demonstrativo_gen | possessivo_gen | numeral_gen | participio_gen ;
+modificador_dat = adjetivo_dat | demonstrativo_dat | possessivo_dat | numeral_dat | participio_dat ;
+modificador_acc = adjetivo_acc | demonstrativo_acc | possessivo_acc | numeral_acc | participio_acc ;
+modificador_abl = adjetivo_abl | demonstrativo_abl | possessivo_abl | numeral_abl | participio_abl ;
+</pre>
+
+<h2 id="substantivos">4. Substantivos</h2>
+<p>Em cada linha aparecem primeiro as terminações do singular e depois as do plural.</p>
+<pre class="ebnf">
+substantivo_nom = decl1_nom | decl2_nom | decl3_nom | decl4_nom | decl5_nom ;
+substantivo_gen = decl1_gen | decl2_gen | decl3_gen | decl4_gen | decl5_gen ;
+substantivo_dat = decl1_dat | decl2_dat | decl3_dat | decl4_dat | decl5_dat ;
+substantivo_acc = decl1_acc | decl2_acc | decl3_acc | decl4_acc | decl5_acc ;
+substantivo_abl = decl1_abl | decl2_abl | decl3_abl | decl4_abl | decl5_abl ;
+substantivo_voc = decl1_nom | decl2_voc | decl3_nom | decl4_nom | decl5_nom ;
+
+(* 1ª declinação: puella, puellae *)
+decl1_nom = radical_1, ( "a"  | "ae" ) ;
+decl1_gen = radical_1, ( "ae" | "arum" ) ;
+decl1_dat = radical_1, ( "ae" | "is" ) ;
+decl1_acc = radical_1, ( "am" | "as" ) ;
+decl1_abl = radical_1, ( "a"  | "is" ) ;
+
+(* 2ª declinação: dominus, domini; puer, pueri; bellum, belli (neutro) *)
+radical_2 = radical_2_us | radical_2_er | radical_2_n ;
+decl2_nom = radical_2_us, ( "us" | "i" )
+          | nominativo_2_er | radical_2_er, "i"
+          | radical_2_n, ( "um" | "a" ) ;
+decl2_gen = radical_2, ( "i" | "orum" ) ;
+decl2_dat = radical_2, ( "o" | "is" ) ;
+decl2_acc = ( radical_2_us | radical_2_er ), ( "um" | "os" )
+          | radical_2_n, ( "um" | "a" ) ;
+decl2_abl = radical_2, ( "o" | "is" ) ;
+decl2_voc = radical_2_us, ( "e" | "i" )
+          | nominativo_2_er | radical_2_er, "i"
+          | radical_2_n, ( "um" | "a" ) ;
+
+(* 3ª declinação: rex, regis; urbs, urbis (tema em -i); corpus, corporis (neutro) *)
+radical_3 = radical_3_cons | radical_3_i | radical_3_n ;
+decl3_nom = nominativo_3 | ( radical_3_cons | radical_3_i ), "es"
+          | nominativo_3_n | radical_3_n, "a" ;
+decl3_gen = radical_3, "is"
+          | ( radical_3_cons | radical_3_n ), "um"
+          | radical_3_i, "ium" ;
+decl3_dat = radical_3, ( "i" | "ibus" ) ;
+decl3_acc = ( radical_3_cons | radical_3_i ), ( "em" | "es" )
+          | nominativo_3_n | radical_3_n, "a" ;
+decl3_abl = radical_3, ( "e" | "ibus" ) ;
+
+(* 4ª declinação: manus, manus; cornu, cornus (neutro) *)
+decl4_nom = radical_4, "us" | radical_4_n, ( "u" | "ua" ) ;
+decl4_gen = ( radical_4 | radical_4_n ), ( "us" | "uum" ) ;
+decl4_dat = radical_4, ( "ui" | "ibus" ) | radical_4_n, ( "u" | "ibus" ) ;
+decl4_acc = radical_4, ( "um" | "us" ) | radical_4_n, ( "u" | "ua" ) ;
+decl4_abl = ( radical_4 | radical_4_n ), ( "u" | "ibus" ) ;
+
+(* 5ª declinação: res, rei *)
+decl5_nom = radical_5, "es" ;
+decl5_gen = radical_5, ( "ei" | "erum" ) ;
+decl5_dat = radical_5, ( "ei" | "ebus" ) ;
+decl5_acc = radical_5, ( "em" | "es" ) ;
+decl5_abl = radical_5, ( "e"  | "ebus" ) ;
+</pre>
+
+<h2 id="adjetivos">5. Adjetivos</h2>
+<pre class="ebnf">
+adjetivo_nom = base_adj_12, term_12_nom | radical_adj3, term_3_nom | radical_grau, comparativo_nom ;
+adjetivo_gen = base_adj_12, term_12_gen | radical_adj3, term_3_gen | radical_grau, comparativo_gen ;
+adjetivo_dat = base_adj_12, term_12_dat | radical_adj3, term_3_dat | radical_grau, comparativo_dat ;
+adjetivo_acc = base_adj_12, term_12_acc | radical_adj3, term_3_acc | radical_grau, comparativo_acc ;
+adjetivo_abl = base_adj_12, term_12_abl | radical_adj3, term_3_abl | radical_grau, comparativo_abl ;
+adjetivo_voc = base_adj_12, term_12_voc | radical_adj3, term_3_nom | radical_grau, comparativo_nom ;
+
+(* O superlativo se declina como adjetivo de 1ª classe: longissimus, -a, -um *)
+base_adj_12  = radical_adj12 | radical_grau, "issim" ;
+radical_adj12 = radical_adj12_regular | radical_adj12_irregular ;
+radical_adj3 = radical_adj3_regular | radical_adj3_sem_grau ;
+radical_grau = radical_adj12_regular | radical_adj3_regular ;
+
+(* 1ª classe: bonus, bona, bonum *)
+term_12_nom = "us" | "a" | "um" | "i" | "ae" ;
+term_12_gen = "i" | "ae" | "orum" | "arum" ;
+term_12_dat = "o" | "ae" | "is" ;
+term_12_acc = "um" | "am" | "os" | "as" | "a" ;
+term_12_abl = "o" | "a" | "is" ;
+term_12_voc = "e" | "a" | "um" | "i" | "ae" ;
+
+(* 2ª classe: fortis, forte *)
+term_3_nom = "is" | "e" | "es" | "ia" ;
+term_3_gen = "is" | "ium" ;
+term_3_dat = "i" | "ibus" ;
+term_3_acc = "em" | "e" | "es" | "ia" ;
+term_3_abl = "i" | "ibus" ;
+
+(* Comparativo: longior, longius *)
+comparativo_nom = "ior" | "ius" | "iores" | "iora" ;
+comparativo_gen = "ioris" | "iorum" ;
+comparativo_dat = "iori" | "ioribus" ;
+comparativo_acc = "iorem" | "ius" | "iores" | "iora" ;
+comparativo_abl = "iore" | "ioribus" ;
+</pre>
+
+<h2 id="pronomes">6. Pronomes e numerais</h2>
+<pre class="ebnf">
+(* Pessoais e reflexivo; o reflexivo não tem nominativo *)
+pron_pessoal_nom = "ego" | "tu" | "nos" | "vos" ;
+pron_pessoal_gen = "mei" | "tui" | "sui" | "nostri" | "nostrum" | "vestri" | "vestrum" ;
+pron_pessoal_dat = "mihi" | "tibi" | "sibi" | "nobis" | "vobis" ;
+pron_pessoal_acc = "me" | "te" | "se" | "nos" | "vos" ;
+pron_pessoal_abl = "me" | "te" | "se" | "nobis" | "vobis" ;
+
+(* Demonstrativos: hic, ille, is *)
+demonstrativo_nom = "hic" | "haec" | "hoc" | "hi" | "hae"
+                  | "ille" | "illa" | "illud" | "illi" | "illae"
+                  | "is" | "ea" | "id" | "ei" | "ii" | "eae" ;
+demonstrativo_gen = "huius" | "horum" | "harum"
+                  | "illius" | "illorum" | "illarum"
+                  | "eius" | "eorum" | "earum" ;
+demonstrativo_dat = "huic" | "his" | "illi" | "illis" | "ei" | "eis" | "iis" ;
+demonstrativo_acc = "hunc" | "hanc" | "hoc" | "hos" | "has" | "haec"
+                  | "illum" | "illam" | "illud" | "illos" | "illas" | "illa"
+                  | "eum" | "eam" | "id" | "eos" | "eas" | "ea" ;
+demonstrativo_abl = "hoc" | "hac" | "his" | "illo" | "illa" | "illis"
+                  | "eo" | "ea" | "eis" | "iis" ;
+
+(* Possessivos: meus, tuus, suus, noster, vester *)
+radical_possessivo = "me" | "tu" | "su" | "nostr" | "vestr" ;
+possessivo_nom = ( "me" | "tu" | "su" ), term_12_nom
+               | "noster" | "vester"
+               | ( "nostr" | "vestr" ), ( "a" | "um" | "i" | "ae" ) ;
+possessivo_gen = radical_possessivo, term_12_gen ;
+possessivo_dat = radical_possessivo, term_12_dat ;
+possessivo_acc = radical_possessivo, term_12_acc ;
+possessivo_abl = radical_possessivo, term_12_abl ;
+
+(* Relativo *)
+pron_relativo     = pron_relativo_nom | pron_relativo_gen | pron_relativo_dat
+                  | pron_relativo_acc | pron_relativo_abl ;
+pron_relativo_nom = "qui" | "quae" | "quod" ;
+pron_relativo_gen = "cuius" | "quorum" | "quarum" ;
+pron_relativo_dat = "cui" | "quibus" ;
+pron_relativo_acc = "quem" | "quam" | "quod" | "quos" | "quas" | "quae" ;
+pron_relativo_abl = "quo" | "qua" | "quibus" ;
+
+(* Interrogativo *)
+pron_interrogativo = "quis" | "quid" | "cuius" | "cui" | "quem" | "quo" ;
+
+(* Numerais cardinais: só 1, 2 e 3 se declinam nesta amostra *)
+numeral_nom = "unus" | "una" | "unum" | "duo" | "duae" | "tres" | "tria" | numeral_invariavel ;
+numeral_gen = "unius" | "duorum" | "duarum" | "trium" | numeral_invariavel ;
+numeral_dat = "uni" | "duobus" | "duabus" | "tribus" | numeral_invariavel ;
+numeral_acc = "unum" | "unam" | "duos" | "duas" | "duo" | "tres" | "tria" | numeral_invariavel ;
+numeral_abl = "uno" | "una" | "duobus" | "duabus" | "tribus" | numeral_invariavel ;
+
+numeral_invariavel = "quattuor" | "quinque" | "sex" | "septem" | "octo" | "novem"
+                   | "decem" | "viginti" | "centum" | "mille" | numeral_romano ;
+
+(* Algarismos romanos de 1 a 3999 *)
+numeral_romano = milhares, [ centenas ], [ dezenas ], [ unidades ]
+               | centenas, [ dezenas ], [ unidades ]
+               | dezenas, [ unidades ]
+               | unidades ;
+milhares = "M" | "MM" | "MMM" ;
+centenas = "C" | "CC" | "CCC" | "CD" | "D" | "DC" | "DCC" | "DCCC" | "CM" ;
+dezenas  = "X" | "XX" | "XXX" | "XL" | "L" | "LX" | "LXX" | "LXXX" | "XC" ;
+unidades = "I" | "II" | "III" | "IV" | "V" | "VI" | "VII" | "VIII" | "IX" ;
+</pre>
+
+<h2 id="verbos">7. Verbos</h2>
+<pre class="ebnf">
+verbo_finito = indicativo | subjuntivo | forma_sum | verbo_modal ;
+
+indicativo   = presente | imperfeito | futuro
+             | perfeito | mais_que_perfeito | futuro_perfeito ;
+subjuntivo   = subj_presente | subj_imperfeito | subj_perfeito | subj_mais_que_perfeito ;
+
+(* Desinências pessoais *)
+desinencia         = desinencia_ativa | desinencia_passiva ;
+desinencia_ativa   = "m" | "s" | "t" | "mus" | "tis" | "nt" ;
+desinencia_passiva = "r" | "ris" | "tur" | "mur" | "mini" | "ntur" ;
+
+(* Tema do infectum: ama-, mone-, rege-, capie-, audie- *)
+tema_infectum = radical_v1, "a"
+              | radical_v2, "e"
+              | radical_v3, "e"
+              | ( radical_v3io | radical_v4 ), "ie" ;
+
+(* ---- Sistema do infectum ---- *)
+presente = radical_v1,   ( "o"  | "as" | "at" | "amus" | "atis" | "ant" )
+         | radical_v1,   ( "or" | "aris" | "atur" | "amur" | "amini" | "antur" )
+         | radical_v2,   ( "eo" | "es" | "et" | "emus" | "etis" | "ent" )
+         | radical_v2,   ( "eor" | "eris" | "etur" | "emur" | "emini" | "entur" )
+         | radical_v3,   ( "o"  | "is" | "it" | "imus" | "itis" | "unt" )
+         | radical_v3,   ( "or" | "eris" | "itur" | "imur" | "imini" | "untur" )
+         | radical_v3io, ( "io" | "is" | "it" | "imus" | "itis" | "iunt" )
+         | radical_v3io, ( "ior" | "eris" | "itur" | "imur" | "imini" | "iuntur" )
+         | radical_v4,   ( "io" | "is" | "it" | "imus" | "itis" | "iunt" )
+         | radical_v4,   ( "ior" | "iris" | "itur" | "imur" | "imini" | "iuntur" ) ;
+
+imperfeito = tema_infectum, "ba", desinencia ;
+
+futuro   = ( radical_v1, "a" | radical_v2, "e" ), futuro_b
+         | ( radical_v3 | radical_v3io, "i" | radical_v4, "i" ), futuro_e ;
+futuro_b = "bo"  | "bis"   | "bit"   | "bimus" | "bitis"  | "bunt"
+         | "bor" | "beris" | "bitur" | "bimur" | "bimini" | "buntur" ;
+futuro_e = "am"  | "es"    | "et"    | "emus"  | "etis"   | "ent"
+         | "ar"  | "eris"  | "etur"  | "emur"  | "emini"  | "entur" ;
+
+subj_presente   = ( radical_v1, "e"
+                  | radical_v2, "ea"
+                  | radical_v3, "a"
+                  | ( radical_v3io | radical_v4 ), "ia" ), desinencia ;
+subj_imperfeito = ( radical_v1, "are"
+                  | ( radical_v2 | radical_v3 | radical_v3io ), "ere"
+                  | radical_v4, "ire" ), desinencia ;
+
+(* ---- Sistema do perfectum (voz ativa) ---- *)
+perfeito               = radical_perfeito, ( "i" | "isti" | "it" | "imus" | "istis" | "erunt" | "ere" ) ;
+mais_que_perfeito      = radical_perfeito, "era", desinencia_ativa ;
+futuro_perfeito        = radical_perfeito, ( "ero" | "eris" | "erit" | "erimus" | "eritis" | "erint" ) ;
+subj_perfeito          = radical_perfeito, "eri", desinencia_ativa ;
+subj_mais_que_perfeito = radical_perfeito, "isse", desinencia_ativa ;
+
+(* ---- Imperativo presente ativo ---- *)
+imperativo = radical_v1,   ( "a" | "ate" )
+           | radical_v2,   ( "e" | "ete" )
+           | radical_v3,   ( "e" | "ite" )
+           | radical_v3io, ( "e" | "ite" )
+           | radical_v4,   ( "i" | "ite" )
+           | "es" | "este" ;
+
+(* ---- Formas nominais ---- *)
+infinitivo = radical_v1, ( "are" | "ari" )
+           | radical_v2, ( "ere" | "eri" )
+           | ( radical_v3 | radical_v3io ), ( "ere" | "i" )
+           | radical_v4, ( "ire" | "iri" )
+           | radical_perfeito, "isse"
+           | "esse" | "fuisse" | "posse" | "potuisse" | "velle" | "voluisse" ;
+
+(* Particípio perfeito (amatus), futuro (amaturus) e gerundivo (amandus) *)
+base_participio = radical_supino, [ "ur" ] | tema_infectum, "nd" ;
+
+(* O particípio presente (amans, amantis) segue a 3ª declinação *)
+participio_nom = base_participio, term_12_nom | tema_infectum, ( "ns" | "ntes" | "ntia" ) ;
+participio_gen = base_participio, term_12_gen | tema_infectum, ( "ntis" | "ntium" ) ;
+participio_dat = base_participio, term_12_dat | tema_infectum, ( "nti" | "ntibus" ) ;
+participio_acc = base_participio, term_12_acc | tema_infectum, ( "ntem" | "ns" | "ntes" | "ntia" ) ;
+participio_abl = base_participio, term_12_abl | tema_infectum, ( "nte" | "nti" | "ntibus" ) ;
+
+(* ---- Verbos irregulares ---- *)
+forma_sum = "sum" | "es" | "est" | "sumus" | "estis" | "sunt"
+          | "era", desinencia_ativa
+          | "ero" | "eris" | "erit" | "erimus" | "eritis" | "erunt"
+          | "si", desinencia_ativa
+          | "esse", desinencia_ativa
+          | "fu", terminacao_perfectum ;
+
+verbo_modal = "possum" | "potes" | "potest" | "possumus" | "potestis" | "possunt"
+            | "potera", desinencia_ativa
+            | "potero" | "poteris" | "poterit" | "poterimus" | "poteritis" | "poterunt"
+            | "possi", desinencia_ativa
+            | "posse", desinencia_ativa
+            | "potu", terminacao_perfectum
+            | "volo" | "vis" | "vult" | "volumus" | "vultis" | "volunt"
+            | "voleba", desinencia_ativa
+            | "vol", ( "am" | "es" | "et" | "emus" | "etis" | "ent" )
+            | "veli", desinencia_ativa
+            | "velle", desinencia_ativa
+            | "volu", terminacao_perfectum ;
+
+terminacao_perfectum = "i" | "isti" | "it" | "imus" | "istis" | "erunt" | "ere"
+                     | "ero" | "eris" | "erit" | "erimus" | "eritis" | "erint"
+                     | ( "era" | "eri" | "isse" ), desinencia_ativa ;
+</pre>
+
+<h2 id="invariaveis">8. Palavras invariáveis</h2>
+<pre class="ebnf">
+prep_acc = "ad" | "ante" | "apud" | "circum" | "contra" | "extra" | "in" | "inter"
+         | "intra" | "ob" | "per" | "post" | "prope" | "propter" | "sub" | "super"
+         | "supra" | "trans" | "ultra" ;
+prep_abl = "a" | "ab" | "cum" | "de" | "e" | "ex" | "in" | "prae" | "pro" | "sine" | "sub" ;
+
+conj_aditiva       = "et" | "ac" | "atque" | "aut" | "vel" | "nec" | "neque" ;
+conj_coordenativa  = conj_aditiva | "sed" | "at" | "autem" | "nam" | "enim"
+                   | "ergo" | "igitur" | "itaque" ;
+conj_subordinativa = "ut" | "ne" | "si" | "nisi" | "cum" | "quod" | "quia" | "quoniam"
+                   | "dum" | "postquam" | "antequam" | "ubi" | "quamquam" | "etsi" ;
+enclitica          = "que" | "ve" ;
+
+particula_interrogativa = "num" | "nonne" | "an" | "utrum" ;
+adverbio_interrogativo  = "cur" | "ubi" | "quando" | "quomodo" | "unde" | "quo" ;
+
+adverbio = "non" | "semper" | "numquam" | "saepe" | "nunc" | "tum" | "iam" | "diu"
+         | "hodie" | "heri" | "cras" | "ibi" | "bene" | "male" | "valde" | "etiam"
+         | radical_adj12_regular, "e"         (* longe, clare *)
+         | radical_adj3_regular, "iter"       (* fortiter, breviter *)
+         | radical_grau, ( "ius" | "issime" ) ;
+</pre>
+
+<h2 id="lexico">9. Léxico (amostra)</h2>
+<p>
+  O léxico é uma classe aberta. Para ampliar a gramática, basta acrescentar
+  radicais às regras abaixo.
+</p>
+<pre class="ebnf">
+(* Substantivos *)
+radical_1       = "puell" | "ros" | "aqu" | "terr" | "vit" | "schol" | "femin" | "naut"
+                | "silv" | "galli" | "rom" ;
+radical_2_us    = "domin" | "serv" | "amic" | "discipul" | "popul" | "equ" | "mur" ;
+nominativo_2_er = "puer" | "ager" | "magister" | "liber" | "vir" ;
+radical_2_er    = "puer" | "agr"  | "magistr"  | "libr"  | "vir" ;
+radical_2_n     = "bell" | "don" | "templ" | "verb" | "oppid" | "arm" | "regn" ;
+nominativo_3    = "rex" | "miles" | "homo" | "dux" | "consul" | "mater" | "pater" | "pax"
+                | "amor" | "virtus" | "carthago"
+                | "urbs" | "ars" | "pars" | "hostis" | "civis" | "navis" | "mons" ;
+radical_3_cons  = "reg" | "milit" | "homin" | "duc" | "consul" | "matr" | "patr" | "pac"
+                | "amor" | "virtut" | "carthagin" ;
+radical_3_i     = "urb" | "art" | "part" | "host" | "civ" | "nav" | "mont" ;
+nominativo_3_n  = "corpus" | "nomen" | "tempus" | "carmen" | "opus" ;
+radical_3_n     = "corpor" | "nomin" | "tempor" | "carmin" | "oper" ;
+radical_4       = "man" | "exercit" | "fruct" | "senat" ;
+radical_4_n     = "corn" | "gen" ;
+radical_5       = "r" | "di" | "sp" | "fid" | "aci" ;
+
+(* Adjetivos *)
+radical_adj12_regular   = "long" | "alt" | "clar" | "iust" | "lat" | "doct" ;
+radical_adj12_irregular = "bon" | "mal" | "magn" | "parv" | "mult" | "roman" ;
+radical_adj3_regular    = "fort" | "brev" | "trist" | "grav" ;
+radical_adj3_sem_grau   = "omn" ;
+
+(* Verbos: 1ª amare, 2ª monere, 3ª regere, 3ª em -io capere, 4ª audire *)
+radical_v1   = "am" | "laud" | "port" | "voc" | "par" | "pugn" | "cogit" ;
+radical_v2   = "mon" | "hab" | "vid" | "doc" | "del" | "tim" ;
+radical_v3   = "reg" | "leg" | "scrib" | "mitt" | "vinc" | "divid" | "can" ;
+radical_v3io = "cap" | "iac" ;
+radical_v4   = "aud" | "mun" | "ven" | "sc" ;
+
+radical_perfeito = "amav" | "laudav" | "portav" | "vocav" | "parav" | "pugnav" | "cogitav"
+                 | "monu" | "habu" | "vid" | "docu" | "delev" | "timu"
+                 | "rex" | "leg" | "scrips" | "mis" | "vic" | "divis" | "cecin"
+                 | "cep" | "iec"
+                 | "audiv" | "muniv" | "ven" | "sciv" ;
+radical_supino   = "amat" | "laudat" | "portat" | "vocat" | "parat" | "pugnat" | "cogitat"
+                 | "monit" | "habit" | "vis" | "doct" | "delet"
+                 | "rect" | "lect" | "script" | "miss" | "vict" | "divis" | "cant"
+                 | "capt" | "iact"
+                 | "audit" | "munit" | "vent" | "scit" ;
+</pre>
+
+<h2 id="fonologia">10. Alfabeto e sílaba</h2>
+<p>
+  Gramática independente, com símbolo inicial <code>palavra</code>. Ela descreve
+  a forma sonora e gráfica das palavras, não o seu significado.
+</p>
+<pre class="ebnf">
+palavra   = silaba, { silaba } ;
+silaba    = [ ataque ], nucleo, [ coda ] ;
+
+nucleo    = ditongo | vogal ;
+ataque    = consoante
+          | "qu" | "gu" | "gn"
+          | [ "s" ], aspirada, [ liquida ]
+          | ( oclusiva | "f" ), liquida
+          | "s", ( "p" | "t" | "c" ), [ liquida ]
+          | "squ" ;
+coda      = consoante, [ consoante ], [ consoante ] ;
+
+letra     = vogal | consoante ;
+vogal     = "a" | "e" | "i" | "o" | "u" | "y" ;
+ditongo   = "ae" | "oe" | "au" | "eu" | "ei" | "ui" ;
+consoante = oclusiva | fricativa | nasal | liquida | dupla | semivogal ;
+oclusiva  = "p" | "b" | "t" | "d" | "c" | "k" | "q" | "g" ;
+aspirada  = "ph" | "th" | "ch" | "rh" ;      (* em palavras de origem grega *)
+fricativa = "f" | "s" | "h" ;
+nasal     = "m" | "n" ;
+liquida   = "l" | "r" ;
+dupla     = "x" | "z" ;
+semivogal = "i" | "v" ;                      (* "i" consonantal: iam, iustus *)
+</pre>
+
+<h2 id="exemplos">11. Exemplos</h2>
+<p>Frases aceitas pela gramática:</p>
+<ul id="frases">
+  <li lang="la">Puella rosam amat.</li>
+  <li lang="la">Magister discipulos in schola docet.</li>
+  <li lang="la">Veni, vidi, vici.</li>
+  <li lang="la">Cogito, ergo sum.</li>
+  <li lang="la">Ars longa, vita brevis.</li>
+  <li lang="la">Carthago delenda est.</li>
+  <li lang="la">Si vis pacem, para bellum.</li>
+  <li lang="la">Arma virumque cano.</li>
+  <li lang="la">Omnia vincit amor.</li>
+  <li lang="la">Gallia est omnis divisa in partes tres.</li>
+  <li lang="la">Urbs a militibus capta est.</li>
+  <li lang="la">Urbe capta, dux nautas laudavit.</li>
+  <li lang="la">Puer qui librum legit magistrum timet.</li>
+  <li lang="la">Scio puellam rosam amare.</li>
+  <li lang="la">Quis librum pueri habet?</li>
+  <li lang="la">Amasne me?</li>
+</ul>
+
+<p>Derivação resumida de <i lang="la">Puella rosam amat.</i>:</p>
+<pre>
+texto
+└─ periodo
+   ├─ oracao_composta
+   │  └─ oracao
+   │     └─ oracao_verbal
+   │        ├─ constituinte → sujeito → sn_nom → decl1_nom → "puell" + "a"
+   │        ├─ constituinte → objeto_direto → sn_acc → decl1_acc → "ros" + "am"
+   │        └─ nucleo_verbal → verbo_finito → presente → "am" + "at"
+   └─ "."
+</pre>
+
+<h2 id="limitacoes">12. Limitações</h2>
+<ul>
+  <li>Nenhuma EBNF cobre por inteiro uma língua natural. Esta descreve um subconjunto do latim clássico.</li>
+  <li>A concordância de gênero, número e pessoa não é verificada, só a de caso. Assim, a gramática também aceita frases erradas, como <i lang="la">Puella rosam amant</i>.</li>
+  <li>A regência e a transitividade dos verbos não são verificadas.</li>
+  <li>A gramática é ambígua, como o próprio latim: <i lang="la">puellae</i> pode ser genitivo ou dativo singular, ou nominativo plural.</li>
+  <li>O hipérbato (separação de palavras do mesmo sintagma) só é aceito em parte.</li>
+  <li>Ficam de fora verbos depoentes, gerúndio, supino, imperativo futuro, locativo e a maioria das formas irregulares.</li>
+</ul>
+
+</body>
+</html>
