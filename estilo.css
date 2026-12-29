@@ -76,6 +76,19 @@ button:hover:enabled { border-color: var(--destaque); color: var(--destaque); }
 button:disabled { cursor: default; }
 .opcoes label { display: inline-block; margin-right: 1rem; }
 
+/* Tradução */
+#resposta {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  background: #fff;
+  border: 1px solid var(--suave);
+  border-radius: 2px;
+  font-style: italic;
+}
+#treino { margin: 2rem 0; padding: 0.5rem 1.25rem 1rem; border: solid var(--tinta); border-width: 1px 0; }
+#frase { font-style: normal; }
+#ajuda { margin: 0.5rem 0; }
+
 /* Jogo */
 #placar { margin-left: 0.75rem; }
 #progresso { color: var(--suave); font-variant: small-caps; letter-spacing: 0.04em; }
@@ -109,7 +122,8 @@ dd { margin: 0.1rem 0 0 1.5rem; overflow-wrap: anywhere; }
   h1 { font-size: 1.7rem; }
   .sumario { columns: 1; }
   .resumo, body > ul > li { text-align: left; }
-  #jogo { padding-inline: 0; }
+  #jogo, #treino { padding-inline: 0; }
+  #formulario p { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   #campos label { grid-template-columns: 1fr; }
 }
 

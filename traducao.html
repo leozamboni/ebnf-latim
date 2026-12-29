@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treinador: tradução para o latim</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<nav class="paginas" aria-label="Páginas">
+  <a href="index.html">Gramática</a>
+  <a href="jogo.html">Treinador</a>
+  <a href="traducao.html" aria-current="page">Tradução</a>
+  <a href="dicionario.html">Dicionário</a>
+</nav>
+
+<h1>Traduzir para o latim</h1>
+<p class="subtitulo">Exercícios de tradução de frases do português para o latim</p>
+
+<p class="resumo">
+  Leia a frase em português e escreva a tradução em latim no campo abaixo.
+  Em latim a ordem das palavras é livre, e o verbo costuma ficar no fim.
+  Se quiser, peça o vocabulário antes de responder.
+</p>
+
+<p class="opcoes">
+  Nível:
+  <label><input type="radio" name="nivel" value="facil" checked> fácil</label>
+  <label><input type="radio" name="nivel" value="medio"> médio</label>
+  <label><input type="radio" name="nivel" value="dificil"> difícil</label>
+  <label><input type="radio" name="nivel" value="todos"> todos</label>
+</p>
+<p>
+  <button type="button" id="comecar">Começar</button>
+  <span id="placar"></span>
+</p>
+
+<div id="treino" hidden>
+  <p id="progresso"></p>
+  <p class="frase" id="frase"></p>
+
+  <form id="formulario">
+    <p><label for="resposta">Tradução em latim</label></p>
+    <input type="text" id="resposta" lang="la" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p>
+      <button type="submit">Conferir</button>
+      <button type="button" id="vocabulario">Mostrar vocabulário</button>
+      <button type="button" id="mostrar">Mostrar resposta</button>
+    </p>
+  </form>
+
+  <p id="ajuda" class="info" hidden></p>
+  <div id="resultado" aria-live="polite" hidden></div>
+  <p><button type="button" id="proxima" hidden>Próxima frase</button></p>
+</div>
+
+<div id="fim" hidden>
+  <h2>Fim</h2>
+  <p id="final"></p>
+  <button type="button" id="reiniciar">Treinar de novo</button>
+</div>
+
+<details>
+  <summary>Lembretes para a tradução</summary>
+  <ul>
+    <li><strong>Caso no lugar de preposição:</strong> o objeto direto vai no acusativo (<i lang="la">rosam</i>), o indireto no dativo (<i lang="la">discipulo</i>), a posse no genitivo (<i lang="la">pueri</i>) e o instrumento no ablativo (<i lang="la">hasta</i>).</li>
+    <li><strong>Preposições:</strong> regem acusativo ou ablativo (<i lang="la">in schola</i>, <i lang="la">ad magistrum</i>, <i lang="la">a militibus</i>).</li>
+    <li><strong>Concordância:</strong> o adjetivo concorda com o substantivo em gênero, número e caso; o verbo, com o sujeito em pessoa e número.</li>
+    <li><strong>"Ser":</strong> <i lang="la">sum, esse, fui</i>. Pode ficar no fim ou ser omitido (<i lang="la">Ars longa</i>).</li>
+    <li><strong>Não use artigos</strong> ("o", "a", "um") e não precisa escrever o pronome sujeito: <i lang="la">amo</i> já quer dizer "eu amo".</li>
+  </ul>
+</details>
+
+<script>
+// [frase em português, vocabulário, traduções aceitas em latim]
+const FRASES = {
+  facil: [
+    ["A menina ama a rosa.", "menina puella; rosa rosa; amar amo, -are", ["Puella rosam amat."]],
+    ["A rosa é bonita.", "rosa rosa; bonito pulcher, -chra, -chrum", ["Rosa pulchra est."]],
+    ["O soldado luta.", "soldado miles; lutar pugno, -are", ["Miles pugnat."]],
+    ["O menino lê o livro.", "menino puer; livro liber, libri; ler lego, -ere", ["Puer librum legit."]],
+    ["O rei chama os soldados.", "rei rex, regis; chamar voco, -are; soldado miles, -itis", ["Rex milites vocat."]],
+    ["O mestre ensina os alunos.", "mestre magister, -tri; ensinar doceo, -ere; aluno discipulus", ["Magister discipulos docet."]],
+    ["O escravo teme o senhor.", "escravo servus; temer timeo, -ere; senhor dominus", ["Servus dominum timet."]],
+    ["A mãe louva a filha.", "mãe mater, matris; louvar laudo, -are; filha filia", ["Mater filiam laudat."]],
+    ["Os meninos cantam.", "menino puer; cantar canto, -are", ["Pueri cantant."]],
+    ["Eu vejo a lua.", "ver video, -ere; lua luna", ["Lunam video."]],
+    ["Tu escreves uma carta.", "escrever scribo, -ere; carta epistula", ["Epistulam scribis."]],
+    ["Nós temos um cavalo.", "ter habeo, -ere; cavalo equus", ["Equum habemus."]],
+    ["A vida é curta.", "vida vita; curto brevis, -e", ["Vita brevis est."]],
+    ["O lobo come a ovelha.", "lobo lupus; comer edo, -ere; ovelha ovis", ["Lupus ovem edit."]],
+    ["Os marinheiros veem o mar.", "marinheiro nauta; ver video, -ere; mar mare, maris", ["Nautae mare vident."]],
+    ["A menina dá uma rosa à mãe.", "menina puella; dar do, dare; rosa rosa; mãe mater", ["Puella matri rosam dat."]],
+    ["O livro do menino é novo.", "livro liber; menino puer; novo novus, -a, -um", ["Liber pueri novus est."]],
+    ["O amigo está no jardim.", "amigo amicus; estar sum, esse; em in (+ abl.); jardim hortus", ["Amicus in horto est."]],
+    ["Os soldados caminham para a cidade.", "soldado miles; caminhar ambulo, -are; para ad (+ acus.); cidade urbs, urbis", ["Milites ad urbem ambulant."]],
+    ["O agricultor trabalha no campo.", "agricultor agricola; trabalhar laboro, -are; em in (+ abl.); campo ager, agri", ["Agricola in agro laborat."]]
+  ],
+  medio: [
+    ["O mestre ensina os alunos na escola.", "mestre magister; ensinar doceo; aluno discipulus; em in; escola schola", ["Magister discipulos in schola docet."]],
+    ["Os alunos ouvem as palavras do mestre.", "aluno discipulus; ouvir audio, -ire; palavra verbum; mestre magister", ["Discipuli verba magistri audiunt."]],
+    ["O cônsul governa a cidade.", "cônsul consul, -is; governar rego, -ere; cidade urbs, urbis", ["Consul urbem regit."]],
+    ["Os romanos venceram os inimigos.", "romano Romanus; vencer vinco, -ere, vici; inimigo hostis", ["Romani hostes vicerunt."]],
+    ["O soldado defende a pátria com a espada.", "soldado miles; defender defendo, -ere; pátria patria; com (instrumento) ablativo; espada gladius", ["Miles patriam gladio defendit."]],
+    ["O poeta escreveu um poema belo.", "poeta poeta; escrever scribo, -ere, scripsi; poema carmen, -minis; belo pulcher", ["Poeta carmen pulchrum scripsit."]],
+    ["A rainha deu presentes aos soldados.", "rainha regina; dar do, dare, dedi; presente donum; soldado miles", ["Regina militibus dona dedit."]],
+    ["Se queres a paz, prepara a guerra.", "se si; querer volo; paz pax, pacis; preparar paro, -are; guerra bellum", ["Si vis pacem, para bellum."]],
+    ["O amor vence tudo.", "amor amor; vencer vinco; tudo omnia", ["Omnia vincit amor.", "Amor omnia vincit."]],
+    ["A arte é longa, a vida é breve.", "arte ars, artis; longo longus; vida vita; breve brevis", ["Ars longa, vita brevis."]],
+    ["Penso, logo existo.", "pensar cogito, -are; logo ergo; existir sum", ["Cogito, ergo sum."]],
+    ["Vim, vi, venci.", "vir venio, -ire, veni; ver video, -ere, vidi; vencer vinco, -ere, vici", ["Veni, vidi, vici."]],
+    ["Os homens bons amam a paz.", "homem homo, -inis; bom bonus; amar amo; paz pax", ["Homines boni pacem amant."]],
+    ["O menino que lê o livro teme o mestre.", "menino puer; que qui; livro liber; ler lego; temer timeo; mestre magister", ["Puer qui librum legit magistrum timet."]],
+    ["A cidade foi tomada pelos soldados.", "cidade urbs; tomar capio, -ere, cepi, captus; por a, ab (+ abl.); soldado miles", ["Urbs a militibus capta est."]],
+    ["Toda a Gália está dividida em três partes.", "toda omnis, -e; Gália Gallia; dividir divido, -ere, divisi, divisus; em in (+ acus.); três tres; parte pars, partis", ["Gallia omnis in partes tres divisa est.", "Gallia est omnis divisa in partes tres."]],
+    ["O menino correu para a escola.", "menino puer; correr curro, -ere, cucurri; para ad; escola schola", ["Puer ad scholam cucurrit."]],
+    ["Minha irmã é mais alta do que eu.", "minha irmã soror mea; alto altus (comparativo altior); do que quam; eu ego", ["Soror mea altior est quam ego.", "Soror mea me altior est."]],
+    ["O pai disse que o filho tinha voltado.", "pai pater; dizer dico, -ere, dixi; filho filius; voltar redeo, -ire, redii; ter + particípio = infinitivo perfeito", ["Pater dixit filium rediisse."]],
+    ["Ó amigo, ouve!", "ó o; amigo amicus; ouvir audio, -ire", ["O amice, audi!"]]
+  ],
+  dificil: [
+    ["Tomada a cidade, o chefe louvou os marinheiros.", "tomar capio (particípio captus); cidade urbs; chefe dux, ducis; louvar laudo; marinheiro nauta: use ablativo absoluto", ["Urbe capta, dux nautas laudavit."]],
+    ["Cartago deve ser destruída.", "Cartago Carthago; destruir deleo, -ere: use gerundivo + sum", ["Carthago delenda est."]],
+    ["Sei que a menina ama a rosa.", "saber scio, -ire; menina puella; amar amo; rosa rosa: use acusativo com infinitivo", ["Scio puellam rosam amare."]],
+    ["Canto as armas e o varão.", "cantar cano, -ere; armas arma, -orum; e -que; varão vir, viri", ["Arma virumque cano."]],
+    ["César, tendo convocado o senado, falou.", "César Caesar; convocar convoco, -are (particípio); senado senatus, -us; falar dico, dixi: use ablativo absoluto", ["Caesar, convocato senatu, dixit.", "Convocato senatu, Caesar dixit."]],
+    ["Os soldados lutaram tão bravamente que venceram.", "soldado miles; lutar pugno; tão tam; bravamente fortiter; que ut (+ subjuntivo); vencer vinco, vici", ["Milites tam fortiter pugnaverunt ut vincerent."]],
+    ["Quando César chegou, os inimigos fugiram.", "quando cum (+ subjuntivo); César Caesar; chegar venio, veni; inimigo hostis; fugir fugio, -ere, fugi", ["Cum Caesar venisset, hostes fugerunt."]],
+    ["Pergunto se o mestre veio.", "perguntar rogo, -are; se (interrogativo indireto) num (+ subjuntivo); mestre magister; vir venio, veni", ["Rogo num magister venerit."]],
+    ["É necessário que os alunos estudem.", "é necessário oportet (+ acusativo com infinitivo); aluno discipulus; estudar studeo, -ere", ["Oportet discipulos studere."]],
+    ["Se eu tivesse dinheiro, compraria um livro.", "se si; ter habeo; dinheiro pecunia; comprar emo, -ere: use subjuntivo imperfeito", ["Si pecuniam haberem, librum emerem."]],
+    ["O general mandou que os soldados atacassem.", "general imperator; mandar impero, -are (+ dativo e ut); soldado miles; atacar oppugno, -are", ["Imperator militibus imperavit ut oppugnarent."]],
+    ["Depois de vencer os inimigos, César voltou a Roma.", "vencer vinco, vici, victus; inimigo hostis; César Caesar; voltar redeo, redii; a Roma Romam: use particípio ou ablativo absoluto", ["Hostibus victis, Caesar Romam rediit.", "Caesar, hostibus victis, Romam rediit."]],
+    ["Dizem que Homero foi um poeta cego.", "dizer dico: voz passiva impessoal; Homero Homerus; ser sum; poeta poeta; cego caecus: nominativo com infinitivo", ["Homerus caecus poeta fuisse dicitur."]],
+    ["Quem tem o livro do menino?", "quem quis; ter habeo; livro liber; menino puer", ["Quis librum pueri habet?"]],
+    ["Amas-me?", "amar amo; eu (acusativo) me; pergunta -ne", ["Amasne me?", "Me amasne?", "Num me amas?"]]
+  ]
+};
+
+const NOMES = { facil: "fácil", medio: "médio", dificil: "difícil", todos: "todos" };
+const POR_SESSAO = 8;
+const $ = (id) => document.getElementById(id);
+
+const estado = { nivel: "facil", frases: [], i: 0, pontos: 0, vistosVoc: false, respondida: false };
+
+function embaralhar(lista) {
+  const a = lista.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function banco() {
+  if (estado.nivel === "todos") return Object.values(FRASES).flat();
+  return FRASES[estado.nivel];
+}
+
+function normalizar(texto) {
+  return texto.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/æ/g, "ae").replace(/œ/g, "oe")
+    .replace(/j/g, "i").replace(/v/g, "u")
+    .replace(/[^a-z\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function palavras(texto) {
+  const n = normalizar(texto);
+  return n ? n.split(" ") : [];
+}
+
+function mesmasPalavras(a, b) {
+  if (a.length !== b.length) return false;
+  const ca = a.slice().sort(), cb = b.slice().sort();
+  return ca.every((p, i) => p === cb[i]);
+}
+
+function distancia(a, b) {
+  const m = a.length, n = b.length;
+  const d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      d[i][j] = a[i - 1] === b[j - 1] ? d[i - 1][j - 1]
+        : 1 + Math.min(d[i - 1][j], d[i][j - 1], d[i - 1][j - 1]);
+    }
+  }
+  return d[m][n];
+}
+
+function avaliar(dada, aceitas) {
+  const dadaN = normalizar(dada);
+  if (!dadaN) return { ok: false, motivo: "Escreva a tradução antes de conferir." };
+  for (const certa of aceitas) {
+    if (dadaN === normalizar(certa)) return { ok: true };
+  }
+  const dadaP = palavras(dada);
+  for (const certa of aceitas) {
+    if (mesmasPalavras(dadaP, palavras(certa))) {
+      return { ok: true, aviso: "Certo. A ordem das palavras pode variar em latim." };
+    }
+  }
+  // Quase certo: uma letra de diferença em relação a alguma tradução
+  let melhor = Infinity, alvo = aceitas[0];
+  for (const certa of aceitas) {
+    const d = distancia(dadaN, normalizar(certa));
+    if (d < melhor) { melhor = d; alvo = certa; }
+  }
+  if (melhor <= 2) {
+    return { ok: false, motivo: "Quase. Confira a grafia e as terminações.", alvo };
+  }
+  return { ok: false, motivo: "Ainda não.", alvo };
+}
+
+function atualizarPlacar() {
+  $("placar").textContent = estado.frases.length
+    ? "Pontos: " + estado.pontos + " / " + estado.frases.length
+    : "";
+}
+
+function comecar() {
+  estado.nivel = document.querySelector("input[name=nivel]:checked").value;
+  estado.frases = embaralhar(banco()).slice(0, Math.min(POR_SESSAO, banco().length));
+  estado.i = 0;
+  estado.pontos = 0;
+  $("fim").hidden = true;
+  $("treino").hidden = false;
+  mostrarFrase();
+}
+
+function mostrarFrase() {
+  const [pt] = estado.frases[estado.i];
+  estado.vistosVoc = false;
+  estado.respondida = false;
+  $("progresso").textContent = "Frase " + (estado.i + 1) + " de " + estado.frases.length +
+    " · nível " + NOMES[estado.nivel];
+  $("frase").textContent = pt;
+  $("resposta").value = "";
+  $("resposta").disabled = false;
+  $("formulario").hidden = false;
+  $("ajuda").hidden = true;
+  $("resultado").hidden = true;
+  $("proxima").hidden = true;
+  $("resposta").focus();
+  atualizarPlacar();
+}
+
+function mostrarAjuda(texto) {
+  $("ajuda").textContent = texto;
+  $("ajuda").hidden = false;
+}
+
+function encerrarFrase(acertou, mensagem, certa) {
+  estado.respondida = true;
+  $("resposta").disabled = true;
+  $("formulario").hidden = true;
+  const box = $("resultado");
+  box.replaceChildren();
+  const p = document.createElement("p");
+  p.className = acertou ? "certo" : "errado";
+  p.textContent = mensagem;
+  box.appendChild(p);
+  if (certa) {
+    const r = document.createElement("p");
+    r.append("Tradução: ");
+    const em = document.createElement("em");
+    em.lang = "la";
+    em.textContent = certa;
+    r.appendChild(em);
+    box.appendChild(r);
+  }
+  box.hidden = false;
+  $("proxima").hidden = false;
+  $("proxima").textContent = estado.i + 1 === estado.frases.length ? "Ver resultado" : "Próxima frase";
+  if (acertou) estado.pontos++;
+  atualizarPlacar();
+}
+
+$("comecar").addEventListener("click", comecar);
+$("reiniciar").addEventListener("click", () => { $("fim").hidden = true; comecar(); });
+
+$("vocabulario").addEventListener("click", () => {
+  if (estado.respondida) return;
+  estado.vistosVoc = true;
+  mostrarAjuda(estado.frases[estado.i][1]);
+});
+
+$("mostrar").addEventListener("click", () => {
+  if (estado.respondida) return;
+  const aceitas = estado.frases[estado.i][2];
+  encerrarFrase(false, "Resposta revelada.", aceitas[0]);
+});
+
+$("formulario").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (estado.respondida) return;
+  const aceitas = estado.frases[estado.i][2];
+  const r = avaliar($("resposta").value, aceitas);
+  if (r.ok) {
+    encerrarFrase(true, r.aviso || "Certo.", null);
+  } else if (!r.alvo) {
+    mostrarAjuda(r.motivo);
+  } else {
+    encerrarFrase(false, r.motivo, r.alvo);
+  }
+});
+
+$("proxima").addEventListener("click", () => {
+  if (estado.i + 1 === estado.frases.length) {
+    $("treino").hidden = true;
+    $("fim").hidden = false;
+    $("final").textContent = "Você acertou " + estado.pontos + " de " + estado.frases.length + ".";
+    return;
+  }
+  estado.i++;
+  mostrarFrase();
+});
+</script>
+
+</body>
+</html>
