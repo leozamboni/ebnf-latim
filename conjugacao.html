@@ -31,6 +31,7 @@
 <h2>Sumário</h2>
 <ol class="sumario">
   <li><a href="#sujeitos">Os sujeitos</a></li>
+  <li><a href="#plural-sujeito">O plural do sujeito</a></li>
   <li><a href="#leitura">Como ler a conjugação</a></li>
   <li><a href="#conjugador">Conjugador</a></li>
   <li><a href="#modelos">Modelos</a></li>
@@ -60,9 +61,68 @@
 <p>
   <i lang="la">id</i> e <i lang="la">ea</i> são o neutro: "isso", "essas coisas".
   O verbo concorda com o sujeito em pessoa e número, não com o objeto.
+  Um nome no nominativo também pode ser sujeito. A seção seguinte mostra
+  como passar esse nome para o plural.
 </p>
 
-<h2 id="leitura">2. Como ler a conjugação</h2>
+<h2 id="plural-sujeito">2. O plural do sujeito</h2>
+<p>
+  O sujeito fica no nominativo. Para colocá-lo no plural, ache o radical
+  e troque a terminação. O radical aparece no genitivo: <i lang="la">rex, regis</i>
+  dá o radical <i lang="la">reg-</i>. Depois, o verbo vai para a terceira
+  pessoa do plural, porque o sujeito passou a ser "eles" ou "elas".
+</p>
+<div class="rolagem">
+<table>
+  <thead>
+    <tr>
+      <th>Declinação</th>
+      <th>Singular</th>
+      <th>Plural</th>
+      <th>Exemplo</th>
+      <th>Com o verbo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1ª</td><td lang="la">-a</td><td lang="la">-ae</td><td lang="la">puella, puellae</td><td lang="la">puellae amant</td></tr>
+    <tr><td>2ª</td><td lang="la">-us, -er</td><td lang="la">-i</td><td lang="la">dominus, domini; magister, magistri</td><td lang="la">magistri docent</td></tr>
+    <tr><td>2ª neutro</td><td lang="la">-um</td><td lang="la">-a</td><td lang="la">bellum, bella</td><td lang="la">bella terrent</td></tr>
+    <tr><td>3ª</td><td>várias</td><td lang="la">-es</td><td lang="la">rex, reges; urbs, urbes</td><td lang="la">reges regunt</td></tr>
+    <tr><td>3ª neutro</td><td>várias</td><td lang="la">-a</td><td lang="la">corpus, corpora; carmen, carmina</td><td lang="la">corpora manent</td></tr>
+    <tr><td>4ª</td><td lang="la">-us</td><td lang="la">-us</td><td lang="la">manus, manus</td><td lang="la">manus laborant</td></tr>
+    <tr><td>5ª</td><td lang="la">-es</td><td lang="la">-es</td><td lang="la">dies, dies; res, res</td><td lang="la">dies veniunt</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+  Na 1ª e na 2ª, o nominativo singular já mostra a declinação.
+  <i lang="la">puella</i> perde o <i lang="la">-a</i> e recebe <i lang="la">-ae</i>:
+  <i lang="la">puellae</i>. <i lang="la">dominus</i> troca <i lang="la">-us</i>
+  por <i lang="la">-i</i>: <i lang="la">domini</i>. Nos nomes em <i lang="la">-er</i>,
+  use o radical do genitivo: <i lang="la">magister, magistri</i> dá
+  <i lang="la">magistri</i>; <i lang="la">puer, pueri</i> dá <i lang="la">pueri</i>.
+</p>
+<p>
+  Na 3ª, o nominativo singular não basta. <i lang="la">rex</i> tem genitivo
+  <i lang="la">regis</i>, então o plural é <i lang="la">reges</i>.
+  O neutro troca a terminação por <i lang="la">-a</i>:
+  <i lang="la">corpus, corporis</i> dá <i lang="la">corpora</i>.
+</p>
+<p>
+  Na 4ª e na 5ª, o nominativo singular e o plural podem ter a mesma forma.
+  <i lang="la">manus</i> e <i lang="la">dies</i> servem aos dois números.
+  Quem mostra o plural é o verbo: <i lang="la">manus laborat</i>,
+  <i lang="la">manus laborant</i>.
+</p>
+<p>
+  Os pronomes já têm forma própria no plural: <i lang="la">ego</i> passa a
+  <i lang="la">nos</i>, <i lang="la">tu</i> passa a <i lang="la">vos</i>,
+  <i lang="la">is</i> passa a <i lang="la">ei</i>, <i lang="la">ea</i> passa a
+  <i lang="la">eae</i>. No conjugador, escolha o nome e marque
+  <strong>sujeito no plural</strong> para ver a forma pronta.
+</p>
+
+<h2 id="leitura">3. Como ler a conjugação</h2>
 <p>
   As partes principais bastam para gerar os tempos.
   <i lang="la">amo, amare, amavi, amatus</i> dá o presente, o infinitivo,
@@ -83,14 +143,21 @@
   <i lang="la">ama</i>, <i lang="la">amate</i>.
 </p>
 
-<h2 id="conjugador">3. Conjugador</h2>
+<h2 id="conjugador">4. Conjugador</h2>
 <p>
-  Escolha o verbo, o modo e a voz. Cada tabela traz o sujeito, o pronome
-  latino e a forma verbal. Na voz passiva, o particípio concorda com o
-  gênero do sujeito.
+  Escolha o verbo, o modo e a voz. Cada tabela traz o sujeito, a forma
+  latina do sujeito e o verbo. Um nome pode ficar no singular ou no plural;
+  na terceira pessoa, o verbo acompanha esse número. Na voz passiva, o
+  particípio concorda com o gênero e o número do sujeito.
 </p>
 
 <form class="conjugador" id="formulario">
+  <label>Sujeito
+    <select id="sujeito"></select>
+  </label>
+  <label>Sujeito no plural
+    <input type="checkbox" id="plural">
+  </label>
   <label>Verbo
     <select id="verbo"></select>
   </label>
@@ -115,11 +182,12 @@
     </select>
   </label>
   <p id="partes" lang="la"></p>
+  <p id="frase" lang="la"></p>
   <p id="sentido"></p>
 </form>
 <div id="tabelas"></div>
 
-<h2 id="modelos">4. Modelos</h2>
+<h2 id="modelos">5. Modelos</h2>
 <p>
   As quatro conjugações se reconhecem pelo infinitivo:
   <i lang="la">amare</i>, <i lang="la">monere</i>, <i lang="la">regere</i>,
@@ -165,6 +233,85 @@ const SUJEITOS = [
   { pt: "vós", la: "vos" },
   { pt: "eles, elas", la: "ei, eae" }
 ];
+
+function n(pt, plural, lema, genero, decl, radical, nom, ptg) {
+  return { pt, plural, lema, genero, ptg: ptg || (genero === "f" ? "f" : "m"), decl, radical, nom: nom || lema };
+}
+
+const NOMES = [
+  n("menina", "meninas", "puella", "f", 1, "puell"),
+  n("rosa", "rosas", "rosa", "f", 1, "ros"),
+  n("água", "águas", "aqua", "f", 1, "aqu"),
+  n("terra", "terras", "terra", "f", 1, "terr"),
+  n("vida", "vidas", "vita", "f", 1, "vit"),
+  n("escola", "escolas", "schola", "f", 1, "schol"),
+  n("mulher", "mulheres", "femina", "f", 1, "femin"),
+  n("marinheiro", "marinheiros", "nauta", "m", 1, "naut"),
+  n("floresta", "florestas", "silva", "f", 1, "silv"),
+  n("senhor", "senhores", "dominus", "m", 2, "domin"),
+  n("escravo", "escravos", "servus", "m", 2, "serv"),
+  n("amigo", "amigos", "amicus", "m", 2, "amic"),
+  n("aluno", "alunos", "discipulus", "m", 2, "discipul"),
+  n("povo", "povos", "populus", "m", 2, "popul"),
+  n("cavalo", "cavalos", "equus", "m", 2, "equ"),
+  n("menino", "meninos", "puer", "m", "2er", "puer"),
+  n("campo", "campos", "ager", "m", "2er", "agr"),
+  n("mestre", "mestres", "magister", "m", "2er", "magistr"),
+  n("livro", "livros", "liber", "m", "2er", "libr"),
+  n("homem", "homens", "vir", "m", "2er", "vir"),
+  n("guerra", "guerras", "bellum", "n", "2n", "bell", null, "f"),
+  n("presente", "presentes", "donum", "n", "2n", "don"),
+  n("templo", "templos", "templum", "n", "2n", "templ"),
+  n("palavra", "palavras", "verbum", "n", "2n", "verb", null, "f"),
+  n("cidade fortificada", "cidades fortificadas", "oppidum", "n", "2n", "oppid", null, "f"),
+  n("reino", "reinos", "regnum", "n", "2n", "regn"),
+  n("rei", "reis", "rex", "m", 3, "reg", "rex"),
+  n("soldado", "soldados", "miles", "m", 3, "milit", "miles"),
+  n("ser humano", "seres humanos", "homo", "m", 3, "homin", "homo"),
+  n("chefe", "chefes", "dux", "m", 3, "duc", "dux"),
+  n("cônsul", "cônsules", "consul", "m", 3, "consul", "consul"),
+  n("mãe", "mães", "mater", "f", 3, "matr", "mater"),
+  n("pai", "pais", "pater", "m", 3, "patr", "pater"),
+  n("paz", "pazes", "pax", "f", 3, "pac", "pax"),
+  n("amor", "amores", "amor", "m", 3, "amor", "amor"),
+  n("cidade", "cidades", "urbs", "f", "3i", "urb", "urbs"),
+  n("arte", "artes", "ars", "f", "3i", "art", "ars"),
+  n("inimigo", "inimigos", "hostis", "m", "3i", "host", "hostis"),
+  n("cidadão", "cidadãos", "civis", "m", "3i", "civ", "civis"),
+  n("navio", "navios", "navis", "f", "3i", "nav", "navis", "m"),
+  n("monte", "montes", "mons", "m", "3i", "mont", "mons"),
+  n("corpo", "corpos", "corpus", "n", "3n", "corpor", "corpus"),
+  n("nome", "nomes", "nomen", "n", "3n", "nomin", "nomen"),
+  n("tempo", "tempos", "tempus", "n", "3n", "tempor", "tempus"),
+  n("poema", "poemas", "carmen", "n", "3n", "carmin", "carmen"),
+  n("obra", "obras", "opus", "n", "3n", "oper", "opus", "f"),
+  n("mão", "mãos", "manus", "f", 4, "man"),
+  n("exército", "exércitos", "exercitus", "m", 4, "exercit"),
+  n("senado", "senados", "senatus", "m", 4, "senat"),
+  n("coisa", "coisas", "res", "f", 5, "r"),
+  n("dia", "dias", "dies", "m", 5, "di"),
+  n("esperança", "esperanças", "spes", "f", 5, "sp")
+];
+
+function nominativo(nome, plural) {
+  const r = nome.radical, d = nome.decl;
+  if (!plural) return nome.nom;
+  if (d === 1) return r + "ae";
+  if (d === 2 || d === "2er") return r + "i";
+  if (d === "2n" || d === "3n") return r + "a";
+  if (d === 4) return r + "us";
+  return r + "es";
+}
+
+function artigo(nome, plural) {
+  if (nome.ptg === "f") return plural ? "as" : "a";
+  return plural ? "os" : "o";
+}
+
+function sujeitoNome() {
+  const valor = document.getElementById("sujeito").value;
+  return valor === "" ? null : NOMES[Number(valor)];
+}
 
 const VERBOS = [
   verbo("amar", "amo, amare, amavi, amatus", "am", 1, "amav", "amat", "ar"),
@@ -403,10 +550,25 @@ function formasLatinas(verbo, chave, voz) {
   return ativaRegular(verbo, chave);
 }
 
+function generoLatino(indice) {
+  const nome = sujeitoNome();
+  if (nome && (indice === 2 || indice === 5)) return nome.genero;
+  return document.getElementById("genero").value;
+}
+
+function generoPortugues(indice) {
+  const nome = sujeitoNome();
+  if (nome && (indice === 2 || indice === 5)) return nome.ptg;
+  return document.getElementById("genero").value;
+}
+
+function participioLatino(supino, genero, plural) {
+  if (genero === "n") return supino + (plural ? "a" : "um");
+  if (genero === "f") return supino + (plural ? "ae" : "a");
+  return supino + (plural ? "i" : "us");
+}
+
 function passivaPerfeita(supino, chave) {
-  const genero = document.getElementById("genero").value;
-  const singular = supino + ({ m: "us", f: "a" }[genero]);
-  const plural = supino + ({ m: "i", f: "ae" }[genero]);
   const aux = {
     perfeito: ["sum", "es", "est", "sumus", "estis", "sunt"],
     mais: ["eram", "eras", "erat", "eramus", "eratis", "erant"],
@@ -414,7 +576,7 @@ function passivaPerfeita(supino, chave) {
     subjPerfeito: ["sim", "sis", "sit", "simus", "sitis", "sint"],
     subjMais: ["essem", "esses", "esset", "essemus", "essetis", "essent"]
   }[chave];
-  return aux.map((forma, i) => (i < 3 ? singular : plural) + " " + forma);
+  return aux.map((forma, i) => participioLatino(supino, generoLatino(i), i >= 3) + " " + forma);
 }
 
 function presentePt(verbo) {
@@ -503,8 +665,17 @@ const SER = {
   subjMais: ["tivesse sido", "tivesses sido", "tivesse sido", "tivéssemos sido", "tivésseis sido", "tivessem sido"]
 };
 
+function comSujeitoPt(formas) {
+  const nome = sujeitoNome();
+  if (!nome) return formas;
+  return formas.map((forma, i) => {
+    if (i !== 2 && i !== 5) return forma;
+    const sujeito = artigo(nome, i === 5) + " " + (i === 5 ? nome.plural : nome.pt);
+    return forma.startsWith("que ") ? "que " + sujeito + " " + forma.slice(4) : sujeito + " " + forma;
+  });
+}
+
 function portugues(verbo, chave, voz) {
-  const genero = document.getElementById("genero").value;
   if (voz === "passiva") {
     const part = participioPt(verbo);
     const mapa = {
@@ -513,18 +684,18 @@ function portugues(verbo, chave, voz) {
       subjPresente: "subjPresente", subjImperfeito: "subjImperfeito",
       subjPerfeito: "subjPerfeito", subjMais: "subjMais"
     };
-    return SER[mapa[chave]].map((aux, i) => aux + " " + flexionarParticipio(part, genero, i >= 3));
+    return comSujeitoPt(SER[mapa[chave]].map((aux, i) => aux + " " + flexionarParticipio(part, generoPortugues(i), i >= 3)));
   }
-  if (chave === "presente") return presentePt(verbo);
-  if (chave === "imperfeito") return imperfeitoPt(verbo);
-  if (chave === "futuro") return futuroPt(verbo);
-  if (chave === "perfeito") return perfeitoPt(verbo);
-  if (chave === "mais") return TER.imperfeito.map((aux) => aux + " " + participioPt(verbo));
-  if (chave === "futuroPerfeito") return TER.futuro.map((aux) => aux + " " + participioPt(verbo));
-  if (chave === "subjPresente") return subjuntivoPt(verbo).map((forma) => "que " + forma);
-  if (chave === "subjImperfeito") return imperfeitoSubjuntivoPt(verbo).map((forma) => "que " + forma);
-  if (chave === "subjPerfeito") return TER.subjPresente.map((aux) => "que " + aux + " " + participioPt(verbo));
-  return TER.subjImperfeito.map((aux) => "que " + aux + " " + participioPt(verbo));
+  if (chave === "presente") return comSujeitoPt(presentePt(verbo));
+  if (chave === "imperfeito") return comSujeitoPt(imperfeitoPt(verbo));
+  if (chave === "futuro") return comSujeitoPt(futuroPt(verbo));
+  if (chave === "perfeito") return comSujeitoPt(perfeitoPt(verbo));
+  if (chave === "mais") return comSujeitoPt(TER.imperfeito.map((aux) => aux + " " + participioPt(verbo)));
+  if (chave === "futuroPerfeito") return comSujeitoPt(TER.futuro.map((aux) => aux + " " + participioPt(verbo)));
+  if (chave === "subjPresente") return comSujeitoPt(subjuntivoPt(verbo).map((forma) => "que " + forma));
+  if (chave === "subjImperfeito") return comSujeitoPt(imperfeitoSubjuntivoPt(verbo).map((forma) => "que " + forma));
+  if (chave === "subjPerfeito") return comSujeitoPt(TER.subjPresente.map((aux) => "que " + aux + " " + participioPt(verbo)));
+  return comSujeitoPt(TER.subjImperfeito.map((aux) => "que " + aux + " " + participioPt(verbo)));
 }
 
 const TEMPOS = [
@@ -541,14 +712,24 @@ const TEMPOS = [
 ];
 
 function sujeitosDaVoz(voz) {
-  if (voz !== "passiva") return SUJEITOS;
+  const nome = sujeitoNome();
   const genero = document.getElementById("genero").value;
-  return [
-    SUJEITOS[0], SUJEITOS[1],
-    { pt: genero === "f" ? "ela" : "ele", la: genero === "f" ? "ea" : "is" },
-    SUJEITOS[3], SUJEITOS[4],
-    { pt: genero === "f" ? "elas" : "eles", la: genero === "f" ? "eae" : "ei" }
-  ];
+  const terceiro = nome
+    ? { pt: artigo(nome, false) + " " + nome.pt, la: nominativo(nome, false) }
+    : voz === "passiva"
+      ? { pt: genero === "f" ? "ela" : "ele", la: genero === "f" ? "ea" : "is" }
+      : SUJEITOS[2];
+  const terceiros = nome
+    ? { pt: artigo(nome, true) + " " + nome.plural, la: nominativo(nome, true) }
+    : voz === "passiva"
+      ? { pt: genero === "f" ? "elas" : "eles", la: genero === "f" ? "eae" : "ei" }
+      : SUJEITOS[5];
+  return [SUJEITOS[0], SUJEITOS[1], terceiro, SUJEITOS[3], SUJEITOS[4], terceiros];
+}
+
+function filtrarPlural(itens, plural, imperativo) {
+  if (!plural) return itens;
+  return imperativo ? [itens[1]] : itens.slice(3);
 }
 
 function tabela(titulo, latim, portugueses, sujeitos) {
@@ -560,7 +741,7 @@ function tabela(titulo, latim, portugueses, sujeitos) {
   const table = document.createElement("table");
   const cabeca = document.createElement("thead");
   const linhaCabeca = document.createElement("tr");
-  ["Sujeito", "Pronome", "Latim", "Português"].forEach((texto) => {
+  ["Sujeito", "Sujeito em latim", "Latim", "Português"].forEach((texto) => {
     const th = document.createElement("th");
     th.textContent = texto;
     linhaCabeca.append(th);
@@ -595,11 +776,19 @@ function atualizar() {
   if (!verbo.passiva) vozSel.value = "ativa";
   vozSel.disabled = !verbo.passiva;
   const voz = vozSel.value;
+  const plural = document.getElementById("plural").checked;
+  const nome = sujeitoNome();
   document.getElementById("rotulo-genero").hidden = voz !== "passiva";
   document.getElementById("partes").textContent = verbo.partes;
+  const chaveExemplo = modo === "subjuntivo" ? "subjPresente" : "presente";
+  document.getElementById("frase").textContent = nome && modo !== "imperativo"
+    ? nominativo(nome, plural) + " " + formasLatinas(verbo, chaveExemplo, voz)[plural ? 5 : 2]
+    : "";
   document.getElementById("sentido").textContent = voz === "passiva"
     ? "Voz passiva de \"" + verbo.pt + "\". O sujeito recebe a ação."
-    : "Sentido: " + verbo.pt + ".";
+    : nome
+      ? "Sujeito: " + nome.pt + (plural ? ", plural" : "") + ". Sentido: " + verbo.pt + "."
+      : "Sentido: " + verbo.pt + ".";
 
   const destino = document.getElementById("tabelas");
   destino.replaceChildren();
@@ -610,19 +799,30 @@ function atualizar() {
       aviso.textContent = "Este verbo não tem imperativo usual nesta página.";
       destino.append(aviso);
     } else {
-      destino.append(tabela("Imperativo", formas, imperativoPt(verbo), [
-        { pt: "tu", la: "tu" },
-        { pt: "vós", la: "vos" }
-      ]));
+      const sujeitosImp = [{ pt: "tu", la: "tu" }, { pt: "vós", la: "vos" }];
+      destino.append(tabela(
+        "Imperativo",
+        filtrarPlural(formas, plural, true),
+        filtrarPlural(imperativoPt(verbo), plural, true),
+        filtrarPlural(sujeitosImp, plural, true)
+      ));
     }
   }
   if (modo !== "imperativo") {
     TEMPOS.filter((tempo) => modo === "todos" || tempo.modo === modo).forEach((tempo) => {
-      destino.append(tabela(tempo.nome, formasLatinas(verbo, tempo.chave, voz), portugues(verbo, tempo.chave, voz), sujeitosDaVoz(voz)));
+      destino.append(tabela(
+        tempo.nome,
+        filtrarPlural(formasLatinas(verbo, tempo.chave, voz), plural, false),
+        filtrarPlural(portugues(verbo, tempo.chave, voz), plural, false),
+        filtrarPlural(sujeitosDaVoz(voz), plural, false)
+      ));
     });
   }
 }
 
+const listaSujeitos = document.getElementById("sujeito");
+listaSujeitos.add(new Option("pronomes", ""));
+NOMES.forEach((nome, i) => listaSujeitos.add(new Option(nome.pt + " — " + nome.lema, String(i))));
 const lista = document.getElementById("verbo");
 VERBOS.forEach((verbo, i) => lista.add(new Option(verbo.pt + " — " + verbo.partes.split(",")[0], String(i))));
 document.getElementById("formulario").addEventListener("change", atualizar);

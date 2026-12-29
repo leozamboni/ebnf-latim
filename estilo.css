@@ -101,7 +101,10 @@ button:disabled { cursor: default; }
 .conjugador label { display: grid; grid-template-columns: 12rem minmax(0, 1fr); align-items: center; gap: 0.4rem; margin: 0.45rem 0; }
 .conjugador label[hidden] { display: none; }
 .conjugador select { width: 100%; }
+.conjugador input[type="checkbox"] { justify-self: start; width: auto; }
 #partes { margin: 0.8rem 0 0.2rem; font-style: italic; text-align: center; }
+#frase { margin: 0.2rem 0; font-size: 1.25rem; font-style: italic; text-align: center; }
+#frase:empty { display: none; }
 #sentido { margin: 0; color: var(--suave); text-align: center; }
 
 /* Tradução */
