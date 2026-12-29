@@ -27,6 +27,15 @@ a { color: var(--destaque); text-decoration-thickness: 1px; text-underline-offse
 :focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
 
 /* Navegação e título */
+.marca {
+  margin: 0 0 0.85rem;
+  text-align: center;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  font-variant: small-caps;
+}
+.marca a { color: var(--tinta); text-decoration: none; }
+.marca a:hover { text-decoration: underline; }
 nav.paginas {
   display: flex;
   flex-wrap: wrap;
