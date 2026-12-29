@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentação do Latim</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="larga">
+
+<nav class="paginas" aria-label="Páginas">
+  <a href="index.html">Gramática</a>
+  <a href="guia.html">Início rápido</a>
+  <a href="jogo.html">Treinador</a>
+  <a href="traducao.html">Tradução</a>
+  <a href="documentacao.html" aria-current="page">Documentação</a>
+  <a href="dicionario.html">Dicionário</a>
+</nav>
+
+<h1>Latim</h1>
+<p class="subtitulo">Manual de referência da linguagem, versão clássica</p>
+
+<p class="resumo">
+  <strong>Resumo.</strong>
+  O latim é uma linguagem de tipagem estática e ordem livre, em que o papel de
+  cada argumento é marcado no próprio identificador, e não pela posição.
+  Este manual descreve a linguagem no formato usado para linguagens de
+  programação: modelo de execução, léxico, tipos, casos, funções, controle de
+  fluxo e erros de compilação. A gramática formal correspondente está na
+  <a href="index.html">página da EBNF</a>.
+</p>
+
+<h2>Sumário</h2>
+<ol class="sumario">
+  <li><a href="#visao">Visão geral</a></li>
+  <li><a href="#execucao">Modelo de execução</a></li>
+  <li><a href="#lexico">Estrutura léxica</a></li>
+  <li><a href="#tipos">Tipos</a></li>
+  <li><a href="#casos">Casos</a></li>
+  <li><a href="#nomes">Declaração de nomes</a></li>
+  <li><a href="#funcoes">Funções</a></li>
+  <li><a href="#fluxo">Controle de fluxo</a></li>
+  <li><a href="#avaliacao">Ordem de avaliação</a></li>
+  <li><a href="#escopo">Escopo e ligação</a></li>
+  <li><a href="#modulos">Módulos e operadores</a></li>
+  <li><a href="#erros">Erros de compilação</a></li>
+  <li><a href="#biblioteca">Biblioteca padrão</a></li>
+  <li><a href="#exemplos">Programas de exemplo</a></li>
+  <li><a href="#limites">Limitações e comportamento indefinido</a></li>
+</ol>
+
+<h2 id="visao">1. Visão geral</h2>
+<p>
+  Um programa em latim é um <em>texto</em> formado por um ou mais
+  <em>períodos</em>. Cada período termina em <code>.</code>, <code>!</code> ou
+  <code>?</code> e contém uma ou mais <em>orações</em>. A oração é a unidade de
+  execução: ela aplica uma função, o verbo, a um conjunto de argumentos.
+</p>
+<p>
+  A diferença central em relação à maioria das linguagens modernas é a
+  <strong>passagem de argumentos por caso</strong>. Em vez de
+  <code>amar(puella, rosa)</code>, escreve-se
+  <code>puella rosam amat</code>: o sufixo diz quem executa a ação e quem a
+  recebe. Por isso a ordem das palavras pode mudar sem alterar o resultado.
+</p>
+<pre>Puella rosam amat.
+Rosam puella amat.
+Amat puella rosam.</pre>
+<p>
+  As três linhas são o mesmo programa. Em português, a ordem distingue
+  "a menina ama a rosa" de "a rosa ama a menina"; em latim, quem distingue
+  é a terminação.
+</p>
+<p>Características da linguagem:</p>
+<ul>
+  <li>tipagem estática, verificada pela concordância;</li>
+  <li>seis casos, que substituem grande parte das preposições e da ordem fixa;</li>
+  <li>funções com sobrecarga por pessoa, número, tempo, modo e voz;</li>
+  <li>sujeito implícito: a terminação do verbo já informa a pessoa;</li>
+  <li>ausência de artigos: <i lang="la">puella</i> pode ser "a menina" ou "uma menina".</li>
+</ul>
+
+<h2 id="execucao">2. Modelo de execução</h2>
+<p>
+  O latim clássico não tem um interpretador oficial. O programa é compilado
+  pelo leitor, que resolve os casos, confere a concordância e avalia a oração.
+  A execução de uma oração segue estes passos:
+</p>
+<ol>
+  <li>localizar o verbo principal, ou reconhecer uma oração nominal, em que o verbo <i lang="la">esse</i> fica subentendido;</li>
+  <li>ligar cada argumento ao verbo pelo caso;</li>
+  <li>verificar se adjetivos e particípios concordam com o nome a que se referem;</li>
+  <li>avaliar orações subordinadas, que funcionam como expressões dentro da oração principal;</li>
+  <li>devolver o sentido da oração.</li>
+</ol>
+<p>
+  Não há valor de retorno explícito. O resultado de um período é uma
+  afirmação, uma ordem ou uma pergunta, conforme a pontuação e a forma do
+  verbo.
+</p>
+<table>
+  <thead>
+    <tr><th>Pontuação</th><th>Efeito</th><th>Exemplo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>.</code></td><td>afirmação</td><td lang="la">Puella rosam amat.</td></tr>
+    <tr><td><code>!</code></td><td>ordem ou exclamação</td><td lang="la">O amice, audi!</td></tr>
+    <tr><td><code>?</code></td><td>pergunta</td><td lang="la">Quis librum pueri habet?</td></tr>
+  </tbody>
+</table>
+
+<h2 id="lexico">3. Estrutura léxica</h2>
+<h3>3.1 Alfabeto</h3>
+<p>
+  O programa é uma sequência de palavras separadas por espaço. O alfabeto
+  clássico usa as letras de <code>a</code> a <code>z</code>, sem
+  <code>j</code> e sem <code>w</code>. A letra <code>v</code> escreve tanto a
+  vogal quanto a consoante que hoje separamos em <i>u</i> e <i>v</i>.
+  Nesta documentação, <i>i</i> e <i>j</i>, e <i>u</i> e <i>v</i>, contam
+  como a mesma letra. Maiúsculas e minúsculas são equivalentes, e as vogais
+  longas podem ser escritas sem mácron: <i lang="la">amō</i> e
+  <i lang="la">amo</i> são o mesmo token.
+</p>
+
+<h3>3.2 Identificadores</h3>
+<p>
+  Um identificador é uma palavra flexionada. A forma de dicionário, o
+  <em>lema</em>, é a que aparece no vocabulário: <i lang="la">puella</i>,
+  <i lang="la">amo</i>, <i lang="la">bonus</i>. No programa, o identificador
+  aparece numa forma derivada, como <i lang="la">puellam</i> ou
+  <i lang="la">amavit</i>.
+</p>
+
+<h3>3.3 Comentários e pontuação</h3>
+<p>
+  A língua não tem comentário. Nos exemplos deste manual, as linhas iniciadas
+  por <code>//</code> são notas em português e não fazem parte do programa.
+  O ponto, a vírgula, o ponto e vírgula, os dois pontos, a exclamação e a
+  interrogação são tokens. A vírgula separa orações ou marca um vocativo.
+</p>
+
+<h3>3.4 Operadores enclíticos</h3>
+<p>
+  Três operadores não ocupam uma palavra própria: ligam-se ao fim do token
+  anterior.
+</p>
+<table>
+  <thead>
+    <tr><th>Operador</th><th>Aridade</th><th>Efeito</th><th>Exemplo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>-que</code></td><td>binário</td><td>conjunção "e"</td><td lang="la">Arma virumque cano.</td></tr>
+    <tr><td><code>-ve</code></td><td>binário</td><td>conjunção "ou"</td><td lang="la">plus minusve</td></tr>
+    <tr><td><code>-ne</code></td><td>unário</td><td>marca de pergunta</td><td lang="la">Amasne me?</td></tr>
+  </tbody>
+</table>
+<p>
+  <i lang="la">virumque</i> é um único token, equivalente a
+  <i lang="la">et virum</i>.
+</p>
+
+<h3>3.5 Palavras reservadas</h3>
+<p>
+  Não há lista fechada de palavras reservadas. Há, porém, palavras que o
+  compilador trata como operadores e não como nomes: preposições, conjunções
+  e algumas partículas, entre elas <i lang="la">et</i>, <i lang="la">sed</i>,
+  <i lang="la">si</i>, <i lang="la">ut</i>, <i lang="la">ne</i>,
+  <i lang="la">cum</i>, <i lang="la">non</i>, <i lang="la">in</i> e
+  <i lang="la">ad</i>.
+</p>
+
+<h2 id="tipos">4. Tipos</h2>
+<p>
+  Todo nome tem um tipo composto por gênero, número e, quando flexionado,
+  caso. Os gêneros são três: masculino, feminino e neutro. Os números são
+  dois: singular e plural.
+</p>
+
+<h3>4.1 Classes de nomes</h3>
+<p>
+  Os substantivos se agrupam em cinco declinações. A declinação é a
+  convenção de chamada do tipo: ela define como o caso é codificado no
+  sufixo. Dois nomes do mesmo caso podem ter terminações diferentes se
+  pertencerem a declinações diferentes.
+</p>
+<div class="rolagem">
+<table>
+  <thead>
+    <tr>
+      <th>Declinação</th><th>Lema típico</th>
+      <th>Nominativo</th><th>Genitivo</th><th>Dativo</th>
+      <th>Acusativo</th><th>Ablativo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1ª</td><td lang="la">puella, -ae</td><td lang="la">puella</td><td lang="la">puellae</td><td lang="la">puellae</td><td lang="la">puellam</td><td lang="la">puella</td></tr>
+    <tr><td>2ª</td><td lang="la">dominus, -i</td><td lang="la">dominus</td><td lang="la">domini</td><td lang="la">domino</td><td lang="la">dominum</td><td lang="la">domino</td></tr>
+    <tr><td>2ª neutra</td><td lang="la">bellum, -i</td><td lang="la">bellum</td><td lang="la">belli</td><td lang="la">bello</td><td lang="la">bellum</td><td lang="la">bello</td></tr>
+    <tr><td>3ª</td><td lang="la">rex, regis</td><td lang="la">rex</td><td lang="la">regis</td><td lang="la">regi</td><td lang="la">regem</td><td lang="la">rege</td></tr>
+    <tr><td>4ª</td><td lang="la">manus, -us</td><td lang="la">manus</td><td lang="la">manus</td><td lang="la">manui</td><td lang="la">manum</td><td lang="la">manu</td></tr>
+    <tr><td>5ª</td><td lang="la">res, rei</td><td lang="la">res</td><td lang="la">rei</td><td lang="la">rei</td><td lang="la">rem</td><td lang="la">re</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+  Nos nomes neutros, o nominativo e o acusativo são iguais, e o plural dessas
+  formas termina em <i lang="la">-a</i>: <i lang="la">bellum</i>,
+  <i lang="la">bella</i>.
+</p>
+
+<h3>4.2 Adjetivos</h3>
+<p>
+  O adjetivo não tem gênero próprio. Ele recebe o gênero, o número e o caso
+  do nome que modifica. Há duas classes:
+</p>
+<ul>
+  <li>1ª classe, como <i lang="la">bonus, bona, bonum</i>, que segue a 1ª e a 2ª declinações;</li>
+  <li>2ª classe, como <i lang="la">fortis, forte</i> e <i lang="la">acer, acris, acre</i>, que segue a 3ª.</li>
+</ul>
+<p>
+  O comparativo termina em <i lang="la">-ior, -ius</i> e o superlativo em
+  <i lang="la">-issimus, -a, -um</i>: <i lang="la">longus</i>,
+  <i lang="la">longior</i>, <i lang="la">longissimus</i>.
+</p>
+
+<h3>4.3 Pronomes</h3>
+<p>
+  Os pronomes pessoais são <i lang="la">ego</i>, <i lang="la">tu</i>,
+  <i lang="la">nos</i> e <i lang="la">vos</i>. O pronome sujeito costuma ser
+  omitido, porque a pessoa já está no verbo. Os demonstrativos
+  <i lang="la">hic</i>, <i lang="la">ille</i> e <i lang="la">is</i> funcionam
+  como referências. O relativo <i lang="la">qui, quae, quod</i> abre uma
+  subexpressão e concorda com o antecedente em gênero e número; o caso dele
+  depende da função dentro dessa subexpressão.
+</p>
+
+<h3>4.4 Conversões</h3>
+<p>
+  Não há conversão implícita de caso. Um acusativo não pode ser usado onde a
+  função exige nominativo. Há, porém, nomes que servem a mais de uma leitura:
+  <i lang="la">puellae</i> pode ser genitivo singular, dativo singular ou
+  nominativo plural. A ambiguidade é resolvida pelo resto da oração.
+</p>
+
+<h2 id="casos">5. Casos</h2>
+<p>
+  O caso é o mecanismo de passagem de argumentos. Cada caso responde a uma
+  pergunta e ocupa um papel na oração.
+</p>
+<table>
+  <thead>
+    <tr><th>Caso</th><th>Papel</th><th>Pergunta</th><th>Exemplo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>nominativo</td><td>sujeito, ou predicativo do sujeito</td><td>quem? o quê?</td><td lang="la">Puella rosam amat.</td></tr>
+    <tr><td>genitivo</td><td>posse ou complemento do nome</td><td>de quem? de quê?</td><td lang="la">liber pueri</td></tr>
+    <tr><td>dativo</td><td>objeto indireto</td><td>a quem? para quem?</td><td lang="la">discipulo librum dat</td></tr>
+    <tr><td>acusativo</td><td>objeto direto; também destino com certas preposições</td><td>quem? o quê? para onde?</td><td lang="la">rosam amat; ad urbem</td></tr>
+    <tr><td>ablativo</td><td>meio, modo, lugar, tempo, causa, agente</td><td>com quê? onde? quando?</td><td lang="la">gladio; in schola</td></tr>
+    <tr><td>vocativo</td><td>chamamento</td><td>—</td><td lang="la">O amice!</td></tr>
+  </tbody>
+</table>
+
+<h3>5.1 Preposições</h3>
+<p>
+  A preposição não escolhe o caso livremente. Cada uma exige acusativo ou
+  ablativo, e algumas aceitam os dois com sentidos diferentes.
+</p>
+<table>
+  <thead>
+    <tr><th>Preposição</th><th>Caso</th><th>Sentido</th></tr>
+  </thead>
+  <tbody>
+    <tr><td lang="la">ad</td><td>acusativo</td><td>para, junto de</td></tr>
+    <tr><td lang="la">in</td><td>acusativo</td><td>para dentro de, movimento</td></tr>
+    <tr><td lang="la">in</td><td>ablativo</td><td>em, dentro de, lugar onde</td></tr>
+    <tr><td lang="la">a, ab</td><td>ablativo</td><td>por, agente da voz passiva; de, origem</td></tr>
+    <tr><td lang="la">cum</td><td>ablativo</td><td>com</td></tr>
+    <tr><td lang="la">sine</td><td>ablativo</td><td>sem</td></tr>
+    <tr><td lang="la">ex, e</td><td>ablativo</td><td>de, para fora de</td></tr>
+  </tbody>
+</table>
+<pre>in scholam    // entra na escola
+in schola     // está na escola</pre>
+
+<h3>5.2 Ablativo absoluto</h3>
+<p>
+  Dois elementos em ablativo, um nome e um particípio, formam uma oração
+  circunstancial sem conjunção. É um bloco que informa a condição em que a
+  oração principal ocorre.
+</p>
+<pre>Urbe capta, dux nautas laudavit.
+// Tomada a cidade, o chefe louvou os marinheiros.</pre>
+
+<h2 id="nomes">6. Declaração de nomes</h2>
+<p>
+  O latim não declara variáveis. Um nome entra no programa já flexionado, e
+  o lema fica no vocabulário, não no texto. A forma de citação de um
+  substantivo traz o nominativo e o genitivo, porque o genitivo revela a
+  declinação: <i lang="la">rex, regis</i>.
+</p>
+<p>
+  Um nome próprio começa por maiúscula na escrita usual, mas a linguagem não
+  distingue maiúsculas. Nomes podem ser omitidos quando o contexto os
+  recupera, sobretudo o sujeito.
+</p>
+
+<h2 id="funcoes">7. Funções</h2>
+<p>
+  O verbo é a função principal da oração. A forma de citação traz as partes
+  principais, que bastam para gerar as demais formas:
+  <i lang="la">amo, amare, amavi, amatus</i>.
+</p>
+
+<h3>7.1 Assinatura</h3>
+<p>
+  A terminação do verbo codifica pessoa, número, tempo, modo e voz. A pessoa
+  e o número devem concordar com o sujeito. O sujeito pode estar ausente:
+</p>
+<pre>amo      // eu amo
+amas     // tu amas
+amat     // ele, ela ama</pre>
+
+<h3>7.2 Conjugações</h3>
+<p>
+  Há quatro conjugações regulares, distinguidas pelo infinitivo, e um grupo
+  de verbos irregulares.
+</p>
+<table>
+  <thead>
+    <tr><th>Conjugação</th><th>Infinitivo</th><th>Presente, 3ª pessoa</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1ª</td><td lang="la">amare</td><td lang="la">amat</td></tr>
+    <tr><td>2ª</td><td lang="la">monere</td><td lang="la">monet</td></tr>
+    <tr><td>3ª</td><td lang="la">regere</td><td lang="la">regit</td></tr>
+    <tr><td>3ª em <i lang="la">-io</i></td><td lang="la">capere</td><td lang="la">capit</td></tr>
+    <tr><td>4ª</td><td lang="la">audire</td><td lang="la">audit</td></tr>
+    <tr><td>irregular</td><td lang="la">esse</td><td lang="la">est</td></tr>
+  </tbody>
+</table>
+
+<h3>7.3 Tempos e modos</h3>
+<p>
+  O indicativo afirma. O subjuntivo aparece sobretudo em orações
+  subordinadas, depois de conjunções como <i lang="la">ut</i>,
+  <i lang="la">cum</i> e <i lang="la">si</i> em certas condições. O
+  imperativo dá uma ordem: <i lang="la">ama</i>, <i lang="la">amate</i>.
+</p>
+<p>
+  Os tempos do sistema do presente são presente, imperfeito e futuro. Os do
+  sistema do perfeito são perfeito, mais-que-perfeito e futuro perfeito.
+  O perfeito corresponde, em geral, a uma ação concluída:
+  <i lang="la">amavi</i>, "amei".
+</p>
+
+<h3>7.4 Voz</h3>
+<p>
+  Na voz ativa, o sujeito pratica a ação. Na passiva, o sujeito a recebe, e
+  o agente, quando expresso, vem com <i lang="la">a</i> ou <i lang="la">ab</i>
+  e ablativo.
+</p>
+<pre>Milites urbem capiunt.
+Urbs a militibus capitur.</pre>
+<p>
+  Nos tempos do perfeito, a passiva é formada pelo particípio perfeito e pelo
+  verbo <i lang="la">esse</i>: <i lang="la">urbs capta est</i>.
+</p>
+
+<h3>7.5 Verbos irregulares frequentes</h3>
+<table>
+  <thead>
+    <tr><th>Lema</th><th>Presente</th><th>Sentido</th></tr>
+  </thead>
+  <tbody>
+    <tr><td lang="la">sum, esse, fui</td><td lang="la">sum, es, est, sumus, estis, sunt</td><td>ser, estar, haver</td></tr>
+    <tr><td lang="la">possum, posse, potui</td><td lang="la">possum, potes, potest</td><td>poder</td></tr>
+    <tr><td lang="la">volo, velle, volui</td><td lang="la">volo, vis, vult</td><td>querer</td></tr>
+    <tr><td lang="la">eo, ire, ii</td><td lang="la">eo, is, it</td><td>ir</td></tr>
+    <tr><td lang="la">fero, ferre, tuli, latus</td><td lang="la">fero, fers, fert</td><td>levar</td></tr>
+  </tbody>
+</table>
+<p>
+  <i lang="la">sum</i> pode ser omitido na oração nominal:
+  <i lang="la">Ars longa, vita brevis</i>.
+</p>
+
+<h3>7.6 Formas nominais</h3>
+<ul>
+  <li><strong>Infinitivo:</strong> <i lang="la">amare</i>. Com um acusativo, forma a oração infinitiva: <i lang="la">Scio puellam rosam amare</i>, "sei que a menina ama a rosa".</li>
+  <li><strong>Particípio:</strong> comporta-se como adjetivo. O perfeito passivo é <i lang="la">amatus</i>; o presente é <i lang="la">amans</i>; o gerundivo, <i lang="la">amandus</i>, exprime obrigação: <i lang="la">Carthago delenda est</i>.</li>
+  <li><strong>Gerúndio e supino</strong> existem na língua clássica, mas ficam fora do subconjunto descrito pela EBNF desta pasta.</li>
+</ul>
+
+<h3>7.7 Aridade</h3>
+<p>
+  A aridade não é fixa. Um verbo intransitivo pode aparecer só com o sujeito.
+  Um verbo transitivo pede acusativo. Alguns verbos pedem dativo, ablativo
+  ou genitivo. Chamar um verbo com o caso errado é erro de tipo.
+</p>
+<pre>puer currit.              // intransitivo
+puer librum legit.        // transitivo, acusativo
+magister discipulo librum dat.  // acusativo e dativo</pre>
+
+<h2 id="fluxo">8. Controle de fluxo</h2>
+
+<h3>8.1 Sequência</h3>
+<p>
+  Orações em sequência podem ser justapostas, separadas por vírgula ou
+  ligadas por conjunção.
+</p>
+<pre>Veni, vidi, vici.
+Cogito, ergo sum.</pre>
+
+<h3>8.2 Condicional</h3>
+<p>
+  <i lang="la">si</i> introduz a condição. A negativa é <i lang="la">nisi</i>,
+  "se não". O modo do verbo depende do tipo de condição: o indicativo
+  apresenta o fato como real; o subjuntivo, como possível ou irreal.
+</p>
+<pre>Si vis pacem, para bellum.
+Si pecuniam haberem, librum emerem.</pre>
+
+<h3>8.3 Repetição e tempo</h3>
+<p>
+  Não há laço dedicado. A repetição se exprime pelo tempo verbal, sobretudo
+  o imperfeito, e por advérbios como <i lang="la">saepe</i>. Orações
+  temporais usam <i lang="la">cum</i>, <i lang="la">dum</i>,
+  <i lang="la">postquam</i> e <i lang="la">antequam</i>.
+</p>
+<pre>Cum Caesar venisset, hostes fugerunt.</pre>
+
+<h3>8.4 Finalidade e consequência</h3>
+<p>
+  <i lang="la">ut</i> com subjuntivo introduz finalidade ou consequência.
+  A finalidade negativa usa <i lang="la">ne</i>.
+</p>
+<pre>Imperator militibus imperavit ut oppugnarent.
+Milites tam fortiter pugnaverunt ut vincerent.</pre>
+
+<h3>8.5 Perguntas</h3>
+<p>
+  Uma pergunta pode ser marcada só pela pontuação, por um pronome ou
+  advérbio interrogativo, ou pela partícula <i lang="la">-ne</i>.
+  <i lang="la">num</i> sugere resposta negativa; <i lang="la">nonne</i>,
+  resposta afirmativa.
+</p>
+<pre>Amasne me?
+Quis librum pueri habet?
+Cur venisti?</pre>
+
+<h3>8.6 Negação</h3>
+<p>
+  <i lang="la">non</i> nega a oração. <i lang="la">ne</i> nega a ordem e a
+  finalidade. Duas negativas na mesma oração costumam se anular:
+  <i lang="la">nemo non venit</i> quer dizer "todos vieram".
+</p>
+
+<h2 id="avaliacao">9. Ordem de avaliação</h2>
+<p>
+  A ordem das palavras é livre, mas não é indiferente ao estilo. A ordem
+  não marcada põe o sujeito no início e o verbo no fim:
+  <i lang="la">puella rosam amat</i>. Antecipar uma palavra a destaca.
+</p>
+<p>
+  Dentro do sintagma, o adjetivo pode vir antes ou depois do nome:
+  <i lang="la">puella bona</i> ou <i lang="la">bona puella</i>. O genitivo
+  costuma seguir o nome: <i lang="la">liber pueri</i>.
+</p>
+<p>
+  A avaliação de uma oração subordinada ocorre como parte da oração que a
+  contém. Na oração infinitiva, o sujeito do infinitivo vai para o
+  acusativo, e o verbo fica no infinitivo:
+</p>
+<pre>Scio puellam rosam amare.
+// equivalente aproximado: scio(puella rosam amat)</pre>
+
+<h2 id="escopo">10. Escopo e ligação</h2>
+<p>
+  O escopo de um nome é a oração e, quando há pronome, o trecho em que o
+  pronome pode retomar esse nome. O relativo concorda com o antecedente,
+  mas recebe o caso da oração relativa:
+</p>
+<pre>Puer qui librum legit magistrum timet.
+// qui: nominativo, sujeito de legit
+// magistrum: acusativo, objeto de timet</pre>
+<p>
+  O pronome reflexivo <i lang="la">se</i> retoma o sujeito da oração.
+  <i lang="la">suus</i> retoma o possuidor que é o próprio sujeito.
+</p>
+<p>
+  Não há sombreamento no sentido das linguagens com blocos. A ambiguidade
+  de referência se resolve pelo gênero, pelo número e pelo contexto.
+</p>
+
+<h2 id="modulos">11. Módulos e operadores</h2>
+<p>
+  O latim não tem sistema de módulos. O vocabulário funciona como a
+  biblioteca: cada lema traz classe, flexão e sentido. A amostra usada pela
+  gramática desta pasta está na seção de léxico da
+  <a href="index.html#lexico">EBNF</a>; o vocabulário maior está no
+  <a href="dicionario.html">dicionário</a>.
+</p>
+<p>Operadores de ligação entre orações:</p>
+<table>
+  <thead>
+    <tr><th>Operador</th><th>Função</th></tr>
+  </thead>
+  <tbody>
+    <tr><td lang="la">et, -que, atque</td><td>conjunção aditiva</td></tr>
+    <tr><td lang="la">aut, vel, -ve</td><td>alternativa</td></tr>
+    <tr><td lang="la">sed, autem</td><td>oposição</td></tr>
+    <tr><td lang="la">nam, enim</td><td>causa</td></tr>
+    <tr><td lang="la">ergo, igitur, itaque</td><td>conclusão</td></tr>
+    <tr><td lang="la">non</td><td>negação</td></tr>
+  </tbody>
+</table>
+
+<h2 id="erros">12. Erros de compilação</h2>
+<p>
+  Um programa pode ser rejeitado mesmo quando todas as palavras existem.
+  Os erros mais comuns são de tipo, isto é, de concordância ou de caso.
+</p>
+<table>
+  <thead>
+    <tr><th>Programa</th><th>Diagnóstico</th></tr>
+  </thead>
+  <tbody>
+    <tr><td lang="la">Puella rosam amant.</td><td>o verbo está no plural e o sujeito no singular</td></tr>
+    <tr><td lang="la">Puella rosam amat.</td><td>programa válido</td></tr>
+    <tr><td lang="la">Puella rosa amat.</td><td>o objeto direto precisa de acusativo: <i lang="la">rosam</i></td></tr>
+    <tr><td lang="la">in puella amat.</td><td>falta o caso exigido pela preposição, e <i lang="la">in</i> sozinho não forma oração</td></tr>
+    <tr><td lang="la">Puella bona puer legit.</td><td>o adjetivo não concorda com o nome, e há dois nominativos sem função clara</td></tr>
+    <tr><td lang="la">ad schola</td><td><i lang="la">ad</i> exige acusativo: <i lang="la">ad scholam</i></td></tr>
+  </tbody>
+</table>
+<p>
+  A gramática formal desta pasta verifica o caso, mas ainda não verifica
+  gênero, número nem pessoa. Por isso ela aceita
+  <i lang="la">Puella rosam amant</i>, que um leitor atento rejeita.
+  O compilador humano é, por enquanto, mais estrito que a EBNF.
+</p>
+
+<h2 id="biblioteca">13. Biblioteca padrão</h2>
+<p>
+  Algumas funções e constantes aparecem com tanta frequência que convém
+  tratá-las como biblioteca.
+</p>
+<table>
+  <thead>
+    <tr><th>Entrada</th><th>Uso</th></tr>
+  </thead>
+  <tbody>
+    <tr><td lang="la">sum, esse, fui</td><td>cópula e existência; forma a passiva do perfeito</td></tr>
+    <tr><td lang="la">possum</td><td>modal de possibilidade, seguido de infinitivo</td></tr>
+    <tr><td lang="la">volo, nolo, malo</td><td>querer, não querer, preferir</td></tr>
+    <tr><td lang="la">hic, ille, is</td><td>referências a nomes já introduzidos</td></tr>
+    <tr><td lang="la">qui, quae, quod</td><td>abre uma oração relativa</td></tr>
+    <tr><td lang="la">omnis, omnia</td><td>quantificador universal</td></tr>
+    <tr><td lang="la">unus, duo, tres</td><td>os três primeiros numerais, que se declinam</td></tr>
+  </tbody>
+</table>
+
+<h2 id="exemplos">14. Programas de exemplo</h2>
+
+<h3>14.1 Programa mínimo</h3>
+<pre>Puella rosam amat.</pre>
+<p>
+  Sujeito no nominativo, objeto no acusativo, verbo na terceira pessoa do
+  singular. É o "olá, mundo" desta linguagem: curto, e já mostra o sistema
+  de casos.
+</p>
+
+<h3>14.2 Argumentos em outra ordem</h3>
+<pre>Rosam puella amat.</pre>
+<p>
+  O resultado é o mesmo. A rosa continua sendo o objeto, porque termina em
+  <i lang="la">-am</i>.
+</p>
+
+<h3>14.3 Preposição e lugar</h3>
+<pre>Magister discipulos in schola docet.</pre>
+<p>
+  <i lang="la">discipulos</i> é o objeto. <i lang="la">in schola</i> é um
+  adjunto de lugar: <i lang="la">in</i> com ablativo.
+</p>
+
+<h3>14.4 Oração nominal</h3>
+<pre>Ars longa, vita brevis.</pre>
+<p>
+  Duas orações sem verbo expresso. <i lang="la">longa</i> e
+  <i lang="la">brevis</i> são predicativos e concordam com os sujeitos.
+</p>
+
+<h3>14.5 Condicional e imperativo</h3>
+<pre>Si vis pacem, para bellum.</pre>
+<p>
+  A primeira oração é a condição. A segunda é uma ordem, com o verbo no
+  imperativo.
+</p>
+
+<h3>14.6 Voz passiva</h3>
+<pre>Urbs a militibus capta est.</pre>
+<p>
+  O sujeito sofre a ação. O agente vem com <i lang="la">a</i> e ablativo.
+  O tempo perfeito usa o particípio <i lang="la">capta</i> e
+  <i lang="la">est</i>.
+</p>
+
+<h3>14.7 Ablativo absoluto</h3>
+<pre>Urbe capta, dux nautas laudavit.</pre>
+<p>
+  <i lang="la">Urbe capta</i> é uma oração reduzida. Não há conjunção; o
+  ablativo faz esse papel.
+</p>
+
+<h3>14.8 Relativa</h3>
+<pre>Puer qui librum legit magistrum timet.</pre>
+<p>
+  <i lang="la">qui librum legit</i> é uma subexpressão que modifica
+  <i lang="la">puer</i>. O verbo principal é <i lang="la">timet</i>.
+</p>
+
+<h3>14.9 Infinitiva</h3>
+<pre>Scio puellam rosam amare.</pre>
+<p>
+  O português usaria "que" e um verbo conjugado. O latim põe o sujeito da
+  oração interna no acusativo e o verbo no infinitivo.
+</p>
+
+<h3>14.10 Pergunta</h3>
+<pre>Amasne me?</pre>
+<p>
+  <i lang="la">-ne</i> transforma a afirmação em pergunta. O sujeito
+  "tu" está implícito em <i lang="la">amas</i>.
+</p>
+
+<h2 id="limites">15. Limitações e comportamento indefinido</h2>
+<ul>
+  <li>A ordem livre permite frases ambíguas quando duas formas coincidem. <i lang="la">puellae</i> sozinho não diz se é genitivo, dativo ou nominativo plural.</li>
+  <li>A concordância de gênero, número e pessoa faz parte da linguagem, mas ainda não é verificada pela EBNF desta pasta.</li>
+  <li>A regência dos verbos, isto é, quais casos cada verbo aceita, também não é verificada automaticamente.</li>
+  <li>Ficam fora do subconjunto formal os verbos depoentes, o gerúndio, o supino, o imperativo futuro e a maior parte das formas irregulares.</li>
+  <li>Um texto poético pode separar palavras do mesmo sintagma. Esse afastamento, o hipérbato, só é aceito em parte pela gramática formal.</li>
+  <li>Não há garantia de que uma frase aceita pela gramática seja uma frase que um autor clássico escreveria. A gramática descreve a forma; o uso fica com o leitor.</li>
+</ul>
+<p>
+  Para a definição formal do subconjunto, consulte a
+  <a href="index.html">gramática em EBNF</a>. Para exercitar a análise e a
+  tradução, use o <a href="jogo.html">treinador</a> e a
+  <a href="traducao.html">tradução</a>.
+</p>
+
+</body>
+</html>
