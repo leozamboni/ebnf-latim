@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conjugação: tempos e sujeitos</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="larga">
+
+<nav class="paginas" aria-label="Páginas">
+  <a href="index.html">Gramática</a>
+  <a href="guia.html">Início rápido</a>
+  <a href="conjugacao.html" aria-current="page">Conjugação</a>
+  <a href="jogo.html">Treinador</a>
+  <a href="traducao.html">Tradução</a>
+  <a href="documentacao.html">Documentação</a>
+  <a href="dicionario.html">Dicionário</a>
+</nav>
+
+<h1>Conjugação</h1>
+<p class="subtitulo">Cada tempo verbal, com o sujeito de cada pessoa</p>
+
+<p class="resumo">
+  <strong>Resumo.</strong>
+  Em latim, a terminação do verbo já diz quem pratica a ação. O pronome
+  pode aparecer, mas quase sempre fica subentendido. Escolha o verbo e
+  leia cada tempo com a lista de sujeitos: eu, tu, ele, nós, vós, eles.
+</p>
+
+<h2>Sumário</h2>
+<ol class="sumario">
+  <li><a href="#sujeitos">Os sujeitos</a></li>
+  <li><a href="#leitura">Como ler a conjugação</a></li>
+  <li><a href="#conjugador">Conjugador</a></li>
+  <li><a href="#modelos">Modelos</a></li>
+</ol>
+
+<h2 id="sujeitos">1. Os sujeitos</h2>
+<p>
+  O português e o latim usam as mesmas seis pessoas. Em latim, o pronome
+  de terceira pessoa muda com o gênero. Na fala comum, ele costuma ser omitido:
+  <i lang="la">amat</i> já quer dizer "ele ama" ou "ela ama".
+</p>
+<div class="rolagem">
+<table>
+  <thead>
+    <tr><th>Pessoa</th><th>Sujeito em português</th><th>Pronome latino</th><th>Exemplo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1ª singular</td><td>eu</td><td lang="la">ego</td><td lang="la">ego amo</td></tr>
+    <tr><td>2ª singular</td><td>tu</td><td lang="la">tu</td><td lang="la">tu amas</td></tr>
+    <tr><td>3ª singular</td><td>ele, ela</td><td lang="la">is, ea, id</td><td lang="la">is amat</td></tr>
+    <tr><td>1ª plural</td><td>nós</td><td lang="la">nos</td><td lang="la">nos amamus</td></tr>
+    <tr><td>2ª plural</td><td>vós</td><td lang="la">vos</td><td lang="la">vos amatis</td></tr>
+    <tr><td>3ª plural</td><td>eles, elas</td><td lang="la">ei, eae, ea</td><td lang="la">ei amant</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+  <i lang="la">id</i> e <i lang="la">ea</i> são o neutro: "isso", "essas coisas".
+  O verbo concorda com o sujeito em pessoa e número, não com o objeto.
+</p>
+
+<h2 id="leitura">2. Como ler a conjugação</h2>
+<p>
+  As partes principais bastam para gerar os tempos.
+  <i lang="la">amo, amare, amavi, amatus</i> dá o presente, o infinitivo,
+  o perfeito e o particípio. Os tempos do presente saem do infinitivo.
+  Os tempos do perfeito saem do radical do perfeito, <i lang="la">amav-</i>.
+</p>
+<ul>
+  <li><strong>Presente:</strong> a ação ocorre agora. <i lang="la">amo</i>, "eu amo".</li>
+  <li><strong>Imperfeito:</strong> a ação estava em curso. <i lang="la">amabam</i>, "eu amava".</li>
+  <li><strong>Futuro:</strong> a ação ainda virá. <i lang="la">amabo</i>, "eu amarei".</li>
+  <li><strong>Perfeito:</strong> a ação está concluída. <i lang="la">amavi</i>, "eu amei".</li>
+  <li><strong>Mais-que-perfeito:</strong> a ação já estava concluída. <i lang="la">amaveram</i>, "eu tinha amado".</li>
+  <li><strong>Futuro perfeito:</strong> a ação estará concluída. <i lang="la">amavero</i>, "eu terei amado".</li>
+</ul>
+<p>
+  O indicativo afirma. O subjuntivo aparece sobretudo em orações
+  subordinadas. O imperativo dá uma ordem e só tem a segunda pessoa:
+  <i lang="la">ama</i>, <i lang="la">amate</i>.
+</p>
+
+<h2 id="conjugador">3. Conjugador</h2>
+<p>
+  Escolha o verbo, o modo e a voz. Cada tabela traz o sujeito, o pronome
+  latino e a forma verbal. Na voz passiva, o particípio concorda com o
+  gênero do sujeito.
+</p>
+
+<form class="conjugador" id="formulario">
+  <label>Verbo
+    <select id="verbo"></select>
+  </label>
+  <label>Modo
+    <select id="modo">
+      <option value="indicativo" selected>indicativo</option>
+      <option value="subjuntivo">subjuntivo</option>
+      <option value="imperativo">imperativo</option>
+      <option value="todos">todos</option>
+    </select>
+  </label>
+  <label>Voz
+    <select id="voz">
+      <option value="ativa" selected>ativa</option>
+      <option value="passiva">passiva</option>
+    </select>
+  </label>
+  <label id="rotulo-genero">Gênero do sujeito
+    <select id="genero">
+      <option value="m" selected>masculino</option>
+      <option value="f">feminino</option>
+    </select>
+  </label>
+  <p id="partes" lang="la"></p>
+  <p id="sentido"></p>
+</form>
+<div id="tabelas"></div>
+
+<h2 id="modelos">4. Modelos</h2>
+<p>
+  As quatro conjugações se reconhecem pelo infinitivo:
+  <i lang="la">amare</i>, <i lang="la">monere</i>, <i lang="la">regere</i>,
+  <i lang="la">audire</i>. <i lang="la">capere</i> é da 3ª, mas no plural
+  do presente se parece com a 4ª: <i lang="la">capiunt</i>.
+</p>
+<div class="rolagem">
+<table>
+  <thead>
+    <tr>
+      <th>Sujeito</th>
+      <th lang="la">amare</th>
+      <th lang="la">monere</th>
+      <th lang="la">regere</th>
+      <th lang="la">capere</th>
+      <th lang="la">audire</th>
+      <th lang="la">esse</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>eu</td><td lang="la">amo</td><td lang="la">moneo</td><td lang="la">rego</td><td lang="la">capio</td><td lang="la">audio</td><td lang="la">sum</td></tr>
+    <tr><td>tu</td><td lang="la">amas</td><td lang="la">mones</td><td lang="la">regis</td><td lang="la">capis</td><td lang="la">audis</td><td lang="la">es</td></tr>
+    <tr><td>ele, ela</td><td lang="la">amat</td><td lang="la">monet</td><td lang="la">regit</td><td lang="la">capit</td><td lang="la">audit</td><td lang="la">est</td></tr>
+    <tr><td>nós</td><td lang="la">amamus</td><td lang="la">monemus</td><td lang="la">regimus</td><td lang="la">capimus</td><td lang="la">audimus</td><td lang="la">sumus</td></tr>
+    <tr><td>vós</td><td lang="la">amatis</td><td lang="la">monetis</td><td lang="la">regitis</td><td lang="la">capitis</td><td lang="la">auditis</td><td lang="la">estis</td></tr>
+    <tr><td>eles, elas</td><td lang="la">amant</td><td lang="la">monent</td><td lang="la">regunt</td><td lang="la">capiunt</td><td lang="la">audiunt</td><td lang="la">sunt</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+  No perfeito, a terminação é a mesma para todas as conjugações:
+  <i lang="la">-i, -isti, -it, -imus, -istis, -erunt</i>.
+  O que muda é o radical: <i lang="la">amav-</i>, <i lang="la">monu-</i>,
+  <i lang="la">rex-</i>, <i lang="la">cep-</i>, <i lang="la">audiv-</i>.
+</p>
+
+<script>
+const SUJEITOS = [
+  { pt: "eu", la: "ego" },
+  { pt: "tu", la: "tu" },
+  { pt: "ele, ela", la: "is, ea" },
+  { pt: "nós", la: "nos" },
+  { pt: "vós", la: "vos" },
+  { pt: "eles, elas", la: "ei, eae" }
+];
+
+const VERBOS = [
+  verbo("amar", "amo, amare, amavi, amatus", "am", 1, "amav", "amat", "ar"),
+  verbo("louvar", "laudo, laudare, laudavi, laudatus", "laud", 1, "laudav", "laudat", "ar"),
+  verbo("levar", "porto, portare, portavi, portatus", "port", 1, "portav", "portat", "ar"),
+  verbo("chamar", "voco, vocare, vocavi, vocatus", "voc", 1, "vocav", "vocat", "ar"),
+  verbo("preparar", "paro, parare, paravi, paratus", "par", 1, "parav", "parat", "ar"),
+  verbo("lutar", "pugno, pugnare, pugnavi, pugnatus", "pugn", 1, "pugnav", "pugnat", "ar", false),
+  verbo("pensar", "cogito, cogitare, cogitavi, cogitatus", "cogit", 1, "cogitav", "cogitat", "ar", false),
+  verbo("cantar", "cano, canere, cecini, cantus", "can", 3, "cecin", "cant", "ar"),
+  verbo("tomar", "capio, capere, cepi, captus", "cap", "3io", "cep", "capt", "ar"),
+  verbo("advertir", "moneo, monere, monui, monitus", "mon", 2, "monu", "monit", "ir", true, ["advirto", "advertes", "adverte", "advertimos", "advertis", "advertem"]),
+  verbo("ter", "habeo, habere, habui, habitus", "hab", 2, "habu", "habit", "er", true, ["tenho", "tens", "tem", "temos", "tendes", "têm"], { imperfeito: ["tinha", "tinhas", "tinha", "tínhamos", "tínheis", "tinham"], perfeito: ["tive", "tiveste", "teve", "tivemos", "tivestes", "tiveram"], subjuntivo: ["tenha", "tenhas", "tenha", "tenhamos", "tenhais", "tenham"], subjImperfeito: ["tivesse", "tivesses", "tivesse", "tivéssemos", "tivésseis", "tivessem"], imperativo: ["tem", "tende"], participio: "tido" }),
+  verbo("ver", "video, videre, vidi, visus", "vid", 2, "vid", "vis", "er", true, ["vejo", "vês", "vê", "vemos", "vedes", "veem"], { imperfeito: ["via", "vias", "via", "víamos", "víeis", "viam"], perfeito: ["vi", "viste", "viu", "vimos", "vistes", "viram"], subjuntivo: ["veja", "vejas", "veja", "vejamos", "vejais", "vejam"], subjImperfeito: ["visse", "visses", "visse", "víssemos", "vísseis", "vissem"], imperativo: ["vê", "vede"], participio: "visto" }),
+  verbo("ensinar", "doceo, docere, docui, doctus", "doc", 2, "docu", "doct", "ar"),
+  verbo("destruir", "deleo, delere, delevi, deletus", "del", 2, "delev", "delet", "ir", true, ["destruo", "destróis", "destrói", "destruímos", "destruís", "destroem"], { imperfeito: ["destruía", "destruías", "destruía", "destruíamos", "destruíeis", "destruíam"], perfeito: ["destruí", "destruíste", "destruiu", "destruímos", "destruístes", "destruíram"], subjuntivo: ["destrua", "destruas", "destrua", "destruamos", "destruais", "destruam"], subjImperfeito: ["destruísse", "destruísses", "destruísse", "destruíssemos", "destruísseis", "destruíssem"], imperativo: ["destrói", "destruí"] }),
+  verbo("temer", "timeo, timere, timui", "tim", 2, "timu", "", "er", false),
+  verbo("governar", "rego, regere, rexi, rectus", "reg", 3, "rex", "rect", "ar"),
+  verbo("ler", "lego, legere, legi, lectus", "leg", 3, "leg", "lect", "er", true, ["leio", "lês", "lê", "lemos", "ledes", "leem"], { perfeito: ["li", "leste", "leu", "lemos", "lestes", "leram"], subjuntivo: ["leia", "leias", "leia", "leiamos", "leiais", "leiam"], imperativo: ["lê", "lede"], participio: "lido" }),
+  verbo("escrever", "scribo, scribere, scripsi, scriptus", "scrib", 3, "scrips", "script", "er", true, null, { participio: "escrito" }),
+  verbo("enviar", "mitto, mittere, misi, missus", "mitt", 3, "mis", "miss", "ar"),
+  verbo("vencer", "vinco, vincere, vici, victus", "vinc", 3, "vic", "vict", "er", true, ["venço", "vences", "vence", "vencemos", "venceis", "vencem"]),
+  verbo("ouvir", "audio, audire, audivi, auditus", "aud", 4, "audiv", "audit", "ir", true, ["ouço", "ouves", "ouve", "ouvimos", "ouvis", "ouvem"], { subjuntivo: ["ouça", "ouças", "ouça", "ouçamos", "ouçais", "ouçam"] }),
+  verbo("fortificar", "munio, munire, munivi, munitus", "mun", 4, "muniv", "munit", "ar"),
+  verbo("vir", "venio, venire, veni", "ven", 4, "ven", "", "ir", false, ["venho", "vens", "vem", "vimos", "vindes", "vêm"], { imperfeito: ["vinha", "vinhas", "vinha", "vínhamos", "vínheis", "vinham"], perfeito: ["vim", "vieste", "veio", "viemos", "viestes", "vieram"], subjuntivo: ["venha", "venhas", "venha", "venhamos", "venhais", "venham"], subjImperfeito: ["viesse", "viesses", "viesse", "viéssemos", "viésseis", "viessem"], imperativo: ["vem", "vinde"] }),
+  verbo("saber", "scio, scire, scivi, scitus", "sc", 4, "sciv", "scit", "er", true, ["sei", "sabes", "sabe", "sabemos", "sabeis", "sabem"], { perfeito: ["soube", "soubeste", "soube", "soubemos", "soubestes", "souberam"], subjuntivo: ["saiba", "saibas", "saiba", "saibamos", "saibais", "saibam"], subjImperfeito: ["soubesse", "soubesses", "soubesse", "soubéssemos", "soubésseis", "soubessem"] }),
+  irregular("ser, estar", "sum, esse, fui", "ser", {
+    presente: ["sum", "es", "est", "sumus", "estis", "sunt"],
+    imperfeito: ["eram", "eras", "erat", "eramus", "eratis", "erant"],
+    futuro: ["ero", "eris", "erit", "erimus", "eritis", "erunt"],
+    perfeito: ["fui", "fuisti", "fuit", "fuimus", "fuistis", "fuerunt"],
+    mais: ["fueram", "fueras", "fuerat", "fueramus", "fueratis", "fuerant"],
+    futuroPerfeito: ["fuero", "fueris", "fuerit", "fuerimus", "fueritis", "fuerint"],
+    subjPresente: ["sim", "sis", "sit", "simus", "sitis", "sint"],
+    subjImperfeito: ["essem", "esses", "esset", "essemus", "essetis", "essent"],
+    subjPerfeito: ["fuerim", "fueris", "fuerit", "fuerimus", "fueritis", "fuerint"],
+    subjMais: ["fuissem", "fuisses", "fuisset", "fuissemus", "fuissetis", "fuissent"],
+    imperativo: ["es", "este"]
+  }, ["sou", "és", "é", "somos", "sois", "são"], {
+    imperfeito: ["era", "eras", "era", "éramos", "éreis", "eram"],
+    perfeito: ["fui", "foste", "foi", "fomos", "fostes", "foram"],
+    subjuntivo: ["seja", "sejas", "seja", "sejamos", "sejais", "sejam"],
+    futuro: ["serei", "serás", "será", "seremos", "sereis", "serão"],
+    subjImperfeito: ["fosse", "fosses", "fosse", "fôssemos", "fôsseis", "fossem"],
+    participio: "sido"
+  }),
+  irregular("poder", "possum, posse, potui", "poder", {
+    presente: ["possum", "potes", "potest", "possumus", "potestis", "possunt"],
+    imperfeito: ["poteram", "poteras", "poterat", "poteramus", "poteratis", "poterant"],
+    futuro: ["potero", "poteris", "poterit", "poterimus", "poteritis", "poterunt"],
+    perfeito: ["potui", "potuisti", "potuit", "potuimus", "potuistis", "potuerunt"],
+    mais: ["potueram", "potueras", "potuerat", "potueramus", "potueratis", "potuerant"],
+    futuroPerfeito: ["potuero", "potueris", "potuerit", "potuerimus", "potueritis", "potuerint"],
+    subjPresente: ["possim", "possis", "possit", "possimus", "possitis", "possint"],
+    subjImperfeito: ["possem", "posses", "posset", "possemus", "possetis", "possent"],
+    subjPerfeito: ["potuerim", "potueris", "potuerit", "potuerimus", "potueritis", "potuerint"],
+    subjMais: ["potuissem", "potuisses", "potuisset", "potuissemus", "potuissetis", "potuissent"],
+    imperativo: null
+  }, ["posso", "podes", "pode", "podemos", "podeis", "podem"], {
+    perfeito: ["pude", "pudeste", "pôde", "pudemos", "pudestes", "puderam"],
+    subjuntivo: ["possa", "possas", "possa", "possamos", "possais", "possam"],
+    subjImperfeito: ["pudesse", "pudesses", "pudesse", "pudéssemos", "pudésseis", "pudessem"],
+    participio: "podido"
+  }),
+  irregular("querer", "volo, velle, volui", "querer", {
+    presente: ["volo", "vis", "vult", "volumus", "vultis", "volunt"],
+    imperfeito: ["volebam", "volebas", "volebat", "volebamus", "volebatis", "volebant"],
+    futuro: ["volam", "voles", "volet", "volemus", "voletis", "volent"],
+    perfeito: ["volui", "voluisti", "voluit", "voluimus", "voluistis", "voluerunt"],
+    mais: ["volueram", "volueras", "voluerat", "volueramus", "volueratis", "voluerant"],
+    futuroPerfeito: ["voluero", "volueris", "voluerit", "voluerimus", "volueritis", "voluerint"],
+    subjPresente: ["velim", "velis", "velit", "velimus", "velitis", "velint"],
+    subjImperfeito: ["vellem", "velles", "vellet", "vellemus", "velletis", "vellent"],
+    subjPerfeito: ["voluerim", "volueris", "voluerit", "voluerimus", "volueritis", "voluerint"],
+    subjMais: ["voluissem", "voluisses", "voluisset", "voluissemus", "voluissetis", "voluissent"],
+    imperativo: null
+  }, ["quero", "queres", "quer", "queremos", "quereis", "querem"], {
+    perfeito: ["quis", "quiseste", "quis", "quisemos", "quisestes", "quiseram"],
+    subjuntivo: ["queira", "queiras", "queira", "queiramos", "queirais", "queiram"],
+    subjImperfeito: ["quisesse", "quisesses", "quisesse", "quiséssemos", "quisésseis", "quisessem"],
+    participio: "querido"
+  }),
+  irregular("ir", "eo, ire, ii", "ir", {
+    presente: ["eo", "is", "it", "imus", "itis", "eunt"],
+    imperfeito: ["ibam", "ibas", "ibat", "ibamus", "ibatis", "ibant"],
+    futuro: ["ibo", "ibis", "ibit", "ibimus", "ibitis", "ibunt"],
+    perfeito: ["ii", "isti", "iit", "iimus", "istis", "ierunt"],
+    mais: ["ieram", "ieras", "ierat", "ieramus", "ieratis", "ierant"],
+    futuroPerfeito: ["iero", "ieris", "ierit", "ierimus", "ieritis", "ierint"],
+    subjPresente: ["eam", "eas", "eat", "eamus", "eatis", "eant"],
+    subjImperfeito: ["irem", "ires", "iret", "iremus", "iretis", "irent"],
+    subjPerfeito: ["ierim", "ieris", "ierit", "ierimus", "ieritis", "ierint"],
+    subjMais: ["issem", "isses", "isset", "issemus", "issetis", "issent"],
+    imperativo: ["i", "ite"]
+  }, ["vou", "vais", "vai", "vamos", "ides", "vão"], {
+    imperfeito: ["ia", "ias", "ia", "íamos", "íeis", "iam"],
+    perfeito: ["fui", "foste", "foi", "fomos", "fostes", "foram"],
+    subjuntivo: ["vá", "vás", "vá", "vamos", "vades", "vão"],
+    futuro: ["irei", "irás", "irá", "iremos", "ireis", "irão"],
+    subjImperfeito: ["fosse", "fosses", "fosse", "fôssemos", "fôsseis", "fossem"],
+    participio: "ido"
+  }),
+  irregular("carregar", "fero, ferre, tuli, latus", "carregar", {
+    presente: ["fero", "fers", "fert", "ferimus", "fertis", "ferunt"],
+    imperfeito: ["ferebam", "ferebas", "ferebat", "ferebamus", "ferebatis", "ferebant"],
+    futuro: ["feram", "feres", "feret", "feremus", "feretis", "ferent"],
+    perfeito: ["tuli", "tulisti", "tulit", "tulimus", "tulistis", "tulerunt"],
+    mais: ["tuleram", "tuleras", "tulerat", "tuleramus", "tuleratis", "tulerant"],
+    futuroPerfeito: ["tulero", "tuleris", "tulerit", "tulerimus", "tuleritis", "tulerint"],
+    subjPresente: ["feram", "feras", "ferat", "feramus", "feratis", "ferant"],
+    subjImperfeito: ["ferrem", "ferres", "ferret", "ferremus", "ferretis", "ferrent"],
+    subjPerfeito: ["tulerim", "tuleris", "tulerit", "tulerimus", "tuleritis", "tulerint"],
+    subjMais: ["tulissem", "tulisses", "tulisset", "tulissemus", "tulissetis", "tulissent"],
+    imperativo: ["fer", "ferte"],
+    passiva: {
+      presente: ["feror", "ferris", "fertur", "ferimur", "ferimini", "feruntur"],
+      imperfeito: ["ferebar", "ferebaris", "ferebatur", "ferebamur", "ferebamini", "ferebantur"],
+      futuro: ["ferar", "fereris", "feretur", "feremur", "feremini", "ferentur"],
+      subjPresente: ["ferar", "feraris", "feratur", "feramur", "feramini", "ferantur"],
+      subjImperfeito: ["ferrer", "ferreris", "ferretur", "ferremur", "ferremini", "ferrentur"]
+    },
+    participio: "lat"
+  }, ["carrego", "carregas", "carrega", "carregamos", "carregais", "carregam"], { tipo: "ar", participio: "carregado" })
+];
+
+function verbo(pt, partes, radical, conj, perfeito, supino, tipo, passiva, presente, extra) {
+  return { pt, partes, radical, conj, perfeito, supino, tipo, passiva: passiva !== false && Boolean(supino), presente, extra: extra || {}, irregular: false };
+}
+function irregular(pt, partes, sentido, formas, presente, extra) {
+  return { pt, partes, sentido, formas, presente, extra: extra || {}, passiva: Boolean(formas.passiva), irregular: true, tipo: (extra && extra.tipo) || "irregular" };
+}
+
+function tema(verbo) {
+  if (verbo.conj === 1) return verbo.radical + "a";
+  if (verbo.conj === 2) return verbo.radical + "e";
+  if (verbo.conj === 3) return verbo.radical + "e";
+  return verbo.radical + "ie";
+}
+
+function juntar(radical, finais) {
+  return finais.map((fim) => radical + fim);
+}
+
+function ativaRegular(verbo, chave) {
+  const r = verbo.radical, c = verbo.conj, p = verbo.perfeito, t = tema(verbo);
+  const tabelas = {
+    presente: {
+      1: ["o", "as", "at", "amus", "atis", "ant"],
+      2: ["eo", "es", "et", "emus", "etis", "ent"],
+      3: ["o", "is", "it", "imus", "itis", "unt"],
+      "3io": ["io", "is", "it", "imus", "itis", "iunt"],
+      4: ["io", "is", "it", "imus", "itis", "iunt"]
+    },
+    futuro: {
+      1: ["abo", "abis", "abit", "abimus", "abitis", "abunt"],
+      2: ["ebo", "ebis", "ebit", "ebimus", "ebitis", "ebunt"],
+      3: ["am", "es", "et", "emus", "etis", "ent"],
+      "3io": ["iam", "ies", "iet", "iemus", "ietis", "ient"],
+      4: ["iam", "ies", "iet", "iemus", "ietis", "ient"]
+    },
+    subjPresente: {
+      1: ["em", "es", "et", "emus", "etis", "ent"],
+      2: ["eam", "eas", "eat", "eamus", "eatis", "eant"],
+      3: ["am", "as", "at", "amus", "atis", "ant"],
+      "3io": ["iam", "ias", "iat", "iamus", "iatis", "iant"],
+      4: ["iam", "ias", "iat", "iamus", "iatis", "iant"]
+    }
+  };
+  if (chave === "imperfeito") return juntar(t + "ba", ["m", "s", "t", "mus", "tis", "nt"]);
+  if (chave === "subjImperfeito") return juntar(infinitivo(verbo), ["m", "s", "t", "mus", "tis", "nt"]);
+  if (chave === "perfeito") return juntar(p, ["i", "isti", "it", "imus", "istis", "erunt"]);
+  if (chave === "mais") return juntar(p + "era", ["m", "s", "t", "mus", "tis", "nt"]);
+  if (chave === "futuroPerfeito") return juntar(p, ["ero", "eris", "erit", "erimus", "eritis", "erint"]);
+  if (chave === "subjPerfeito") return juntar(p + "eri", ["m", "s", "t", "mus", "tis", "nt"]);
+  if (chave === "subjMais") return juntar(p + "isse", ["m", "s", "t", "mus", "tis", "nt"]);
+  if (chave === "imperativo") {
+    if (c === 1) return [r + "a", r + "ate"];
+    if (c === 2) return [r + "e", r + "ete"];
+    if (c === 4) return [r + "i", r + "ite"];
+    return [r + "e", r + "ite"];
+  }
+  return juntar(r, tabelas[chave][c]);
+}
+
+function passivaRegular(verbo, chave) {
+  const r = verbo.radical, c = verbo.conj, t = tema(verbo);
+  const tabelas = {
+    presente: {
+      1: ["or", "aris", "atur", "amur", "amini", "antur"],
+      2: ["eor", "eris", "etur", "emur", "emini", "entur"],
+      3: ["or", "eris", "itur", "imur", "imini", "untur"],
+      "3io": ["ior", "eris", "itur", "imur", "imini", "iuntur"],
+      4: ["ior", "iris", "itur", "imur", "imini", "iuntur"]
+    },
+    futuro: {
+      1: ["abor", "aberis", "abitur", "abimur", "abimini", "abuntur"],
+      2: ["ebor", "eberis", "ebitur", "ebimur", "ebimini", "ebuntur"],
+      3: ["ar", "eris", "etur", "emur", "emini", "entur"],
+      "3io": ["iar", "ieris", "ietur", "iemur", "iemini", "ientur"],
+      4: ["iar", "ieris", "ietur", "iemur", "iemini", "ientur"]
+    },
+    subjPresente: {
+      1: ["er", "eris", "etur", "emur", "emini", "entur"],
+      2: ["ear", "earis", "eatur", "eamur", "eamini", "eantur"],
+      3: ["ar", "aris", "atur", "amur", "amini", "antur"],
+      "3io": ["iar", "iaris", "iatur", "iamur", "iamini", "iantur"],
+      4: ["iar", "iaris", "iatur", "iamur", "iamini", "iantur"]
+    }
+  };
+  if (chave === "imperfeito") return juntar(t + "ba", ["r", "ris", "tur", "mur", "mini", "ntur"]);
+  if (chave === "subjImperfeito") return juntar(infinitivo(verbo), ["r", "ris", "tur", "mur", "mini", "ntur"]);
+  return juntar(r, tabelas[chave][c]);
+}
+
+function infinitivo(verbo) {
+  if (verbo.conj === 1) return verbo.radical + "are";
+  if (verbo.conj === 2) return verbo.radical + "ere";
+  if (verbo.conj === 4) return verbo.radical + "ire";
+  return verbo.radical + "ere";
+}
+
+function formasLatinas(verbo, chave, voz) {
+  if (verbo.irregular) {
+    if (voz === "passiva") {
+      if (verbo.formas.passiva && verbo.formas.passiva[chave]) return verbo.formas.passiva[chave];
+      return passivaPerfeita(verbo.formas.participio, chave);
+    }
+    return verbo.formas[chave];
+  }
+  if (voz === "passiva") {
+    if (["perfeito", "mais", "futuroPerfeito", "subjPerfeito", "subjMais"].includes(chave)) {
+      return passivaPerfeita(verbo.supino, chave);
+    }
+    return passivaRegular(verbo, chave);
+  }
+  return ativaRegular(verbo, chave);
+}
+
+function passivaPerfeita(supino, chave) {
+  const genero = document.getElementById("genero").value;
+  const singular = supino + ({ m: "us", f: "a" }[genero]);
+  const plural = supino + ({ m: "i", f: "ae" }[genero]);
+  const aux = {
+    perfeito: ["sum", "es", "est", "sumus", "estis", "sunt"],
+    mais: ["eram", "eras", "erat", "eramus", "eratis", "erant"],
+    futuroPerfeito: ["ero", "eris", "erit", "erimus", "eritis", "erunt"],
+    subjPerfeito: ["sim", "sis", "sit", "simus", "sitis", "sint"],
+    subjMais: ["essem", "esses", "esset", "essemus", "essetis", "essent"]
+  }[chave];
+  return aux.map((forma, i) => (i < 3 ? singular : plural) + " " + forma);
+}
+
+function presentePt(verbo) {
+  if (verbo.presente) return verbo.presente;
+  const inf = verbo.pt, radical = inf.slice(0, -2), tipo = inf.slice(-2);
+  if (tipo === "ar") return [radical + "o", radical + "as", radical + "a", radical + "amos", radical + "ais", radical + "am"];
+  if (tipo === "er") return [radical + "o", radical + "es", radical + "e", radical + "emos", radical + "eis", radical + "em"];
+  return [radical + "o", radical + "es", radical + "e", radical + "imos", radical + "is", radical + "em"];
+}
+
+function perfeitoPt(verbo) {
+  if (verbo.extra.perfeito) return verbo.extra.perfeito;
+  const radical = verbo.pt.slice(0, -2);
+  if (verbo.pt.endsWith("ar") || verbo.tipo === "ar") return [radical + "ei", radical + "aste", radical + "ou", radical + "amos", radical + "astes", radical + "aram"];
+  if (verbo.pt.endsWith("ir") || verbo.tipo === "ir") return [radical + "i", radical + "iste", radical + "iu", radical + "imos", radical + "istes", radical + "iram"];
+  return [radical + "i", radical + "este", radical + "eu", radical + "emos", radical + "estes", radical + "eram"];
+}
+
+function imperfeitoPt(verbo) {
+  if (verbo.extra.imperfeito) return verbo.extra.imperfeito;
+  const radical = verbo.pt.slice(0, -2);
+  if (verbo.pt.endsWith("ar") || verbo.tipo === "ar") return [radical + "ava", radical + "avas", radical + "ava", radical + "ávamos", radical + "áveis", radical + "avam"];
+  return [radical + "ia", radical + "ias", radical + "ia", radical + "íamos", radical + "íeis", radical + "iam"];
+}
+
+function futuroPt(verbo) {
+  if (verbo.extra.futuro) return verbo.extra.futuro;
+  return ["ei", "ás", "á", "emos", "eis", "ão"].map((fim) => verbo.pt + fim);
+}
+
+function subjuntivoPt(verbo) {
+  if (verbo.extra.subjuntivo) return verbo.extra.subjuntivo;
+  const presente = presentePt(verbo);
+  const base = presente[0].replace(/o$/, "");
+  const vogal = (verbo.pt.endsWith("ar") || verbo.tipo === "ar") ? "e" : "a";
+  return [vogal, vogal + "s", vogal, vogal + "mos", vogal + "is", vogal + "m"].map((fim) => base + fim);
+}
+
+function participioPt(verbo) {
+  if (verbo.extra.participio) return verbo.extra.participio;
+  const radical = verbo.pt.slice(0, -2);
+  return radical + (verbo.pt.endsWith("ar") || verbo.tipo === "ar" ? "ado" : "ido");
+}
+
+function flexionarParticipio(base, genero, plural) {
+  const forma = genero === "f" ? base.replace(/o$/, "a") : base;
+  return plural ? forma + "s" : forma;
+}
+
+function imperativoPt(verbo) {
+  if (verbo.extra.imperativo) return verbo.extra.imperativo;
+  if (verbo.pt === "ser, estar") return ["sê", "sede"];
+  if (verbo.pt === "ir") return ["vai", "ide"];
+  const tu = presentePt(verbo)[2];
+  const semR = verbo.pt.slice(0, -1);
+  const vos = verbo.pt.endsWith("ir") ? semR : semR + "i";
+  return [tu, vos];
+}
+
+function imperfeitoSubjuntivoPt(verbo) {
+  if (verbo.extra.subjImperfeito) return verbo.extra.subjImperfeito;
+  const base = perfeitoPt(verbo)[5].replace(/ram$/, "");
+  const ar = verbo.pt.endsWith("ar") || verbo.tipo === "ar";
+  const ir = !ar && (verbo.pt.endsWith("ir") || verbo.tipo === "ir");
+  const tonica = ar ? base.replace(/a$/, "á") : ir ? base.replace(/i$/, "í") : base.replace(/e$/, "ê");
+  return [base + "sse", base + "sses", base + "sse", tonica + "ssemos", tonica + "sseis", base + "ssem"];
+}
+
+const TER = {
+  presente: ["tenho", "tens", "tem", "temos", "tendes", "têm"],
+  imperfeito: ["tinha", "tinhas", "tinha", "tínhamos", "tínheis", "tinham"],
+  futuro: ["terei", "terás", "terá", "teremos", "tereis", "terão"],
+  subjPresente: ["tenha", "tenhas", "tenha", "tenhamos", "tenhais", "tenham"],
+  subjImperfeito: ["tivesse", "tivesses", "tivesse", "tivéssemos", "tivésseis", "tivessem"]
+};
+const SER = {
+  presente: ["sou", "és", "é", "somos", "sois", "são"],
+  imperfeito: ["era", "eras", "era", "éramos", "éreis", "eram"],
+  futuro: ["serei", "serás", "será", "seremos", "sereis", "serão"],
+  perfeito: ["fui", "foste", "foi", "fomos", "fostes", "foram"],
+  mais: ["tinha sido", "tinhas sido", "tinha sido", "tínhamos sido", "tínheis sido", "tinham sido"],
+  futuroPerfeito: ["terei sido", "terás sido", "terá sido", "teremos sido", "tereis sido", "terão sido"],
+  subjPresente: ["seja", "sejas", "seja", "sejamos", "sejais", "sejam"],
+  subjImperfeito: ["fosse", "fosses", "fosse", "fôssemos", "fôsseis", "fossem"],
+  subjPerfeito: ["tenha sido", "tenhas sido", "tenha sido", "tenhamos sido", "tenhais sido", "tenham sido"],
+  subjMais: ["tivesse sido", "tivesses sido", "tivesse sido", "tivéssemos sido", "tivésseis sido", "tivessem sido"]
+};
+
+function portugues(verbo, chave, voz) {
+  const genero = document.getElementById("genero").value;
+  if (voz === "passiva") {
+    const part = participioPt(verbo);
+    const mapa = {
+      presente: "presente", imperfeito: "imperfeito", futuro: "futuro",
+      perfeito: "perfeito", mais: "mais", futuroPerfeito: "futuroPerfeito",
+      subjPresente: "subjPresente", subjImperfeito: "subjImperfeito",
+      subjPerfeito: "subjPerfeito", subjMais: "subjMais"
+    };
+    return SER[mapa[chave]].map((aux, i) => aux + " " + flexionarParticipio(part, genero, i >= 3));
+  }
+  if (chave === "presente") return presentePt(verbo);
+  if (chave === "imperfeito") return imperfeitoPt(verbo);
+  if (chave === "futuro") return futuroPt(verbo);
+  if (chave === "perfeito") return perfeitoPt(verbo);
+  if (chave === "mais") return TER.imperfeito.map((aux) => aux + " " + participioPt(verbo));
+  if (chave === "futuroPerfeito") return TER.futuro.map((aux) => aux + " " + participioPt(verbo));
+  if (chave === "subjPresente") return subjuntivoPt(verbo).map((forma) => "que " + forma);
+  if (chave === "subjImperfeito") return imperfeitoSubjuntivoPt(verbo).map((forma) => "que " + forma);
+  if (chave === "subjPerfeito") return TER.subjPresente.map((aux) => "que " + aux + " " + participioPt(verbo));
+  return TER.subjImperfeito.map((aux) => "que " + aux + " " + participioPt(verbo));
+}
+
+const TEMPOS = [
+  { modo: "indicativo", chave: "presente", nome: "Presente" },
+  { modo: "indicativo", chave: "imperfeito", nome: "Imperfeito" },
+  { modo: "indicativo", chave: "futuro", nome: "Futuro" },
+  { modo: "indicativo", chave: "perfeito", nome: "Perfeito" },
+  { modo: "indicativo", chave: "mais", nome: "Mais-que-perfeito" },
+  { modo: "indicativo", chave: "futuroPerfeito", nome: "Futuro perfeito" },
+  { modo: "subjuntivo", chave: "subjPresente", nome: "Presente do subjuntivo" },
+  { modo: "subjuntivo", chave: "subjImperfeito", nome: "Imperfeito do subjuntivo" },
+  { modo: "subjuntivo", chave: "subjPerfeito", nome: "Perfeito do subjuntivo" },
+  { modo: "subjuntivo", chave: "subjMais", nome: "Mais-que-perfeito do subjuntivo" }
+];
+
+function sujeitosDaVoz(voz) {
+  if (voz !== "passiva") return SUJEITOS;
+  const genero = document.getElementById("genero").value;
+  return [
+    SUJEITOS[0], SUJEITOS[1],
+    { pt: genero === "f" ? "ela" : "ele", la: genero === "f" ? "ea" : "is" },
+    SUJEITOS[3], SUJEITOS[4],
+    { pt: genero === "f" ? "elas" : "eles", la: genero === "f" ? "eae" : "ei" }
+  ];
+}
+
+function tabela(titulo, latim, portugueses, sujeitos) {
+  const bloco = document.createElement("section");
+  const h = document.createElement("h3");
+  h.textContent = titulo;
+  const caixa = document.createElement("div");
+  caixa.className = "rolagem";
+  const table = document.createElement("table");
+  const cabeca = document.createElement("thead");
+  const linhaCabeca = document.createElement("tr");
+  ["Sujeito", "Pronome", "Latim", "Português"].forEach((texto) => {
+    const th = document.createElement("th");
+    th.textContent = texto;
+    linhaCabeca.append(th);
+  });
+  cabeca.append(linhaCabeca);
+  table.append(cabeca);
+  const corpo = document.createElement("tbody");
+  sujeitos.forEach((sujeito, i) => {
+    const tr = document.createElement("tr");
+    [["", sujeito.pt], ["la", sujeito.la], ["la", latim[i]], ["", portugueses[i]]].forEach(([lang, texto]) => {
+      const td = document.createElement("td");
+      if (lang) td.lang = lang;
+      td.textContent = texto;
+      tr.append(td);
+    });
+    corpo.append(tr);
+  });
+  table.append(corpo);
+  caixa.append(table);
+  bloco.append(h, caixa);
+  return bloco;
+}
+
+function escolhido() {
+  return VERBOS[Number(document.getElementById("verbo").value)];
+}
+
+function atualizar() {
+  const verbo = escolhido();
+  const modo = document.getElementById("modo").value;
+  const vozSel = document.getElementById("voz");
+  if (!verbo.passiva) vozSel.value = "ativa";
+  vozSel.disabled = !verbo.passiva;
+  const voz = vozSel.value;
+  document.getElementById("rotulo-genero").hidden = voz !== "passiva";
+  document.getElementById("partes").textContent = verbo.partes;
+  document.getElementById("sentido").textContent = voz === "passiva"
+    ? "Voz passiva de \"" + verbo.pt + "\". O sujeito recebe a ação."
+    : "Sentido: " + verbo.pt + ".";
+
+  const destino = document.getElementById("tabelas");
+  destino.replaceChildren();
+  if (modo === "imperativo" || modo === "todos") {
+    const formas = verbo.irregular ? verbo.formas.imperativo : ativaRegular(verbo, "imperativo");
+    if (!formas || voz === "passiva") {
+      const aviso = document.createElement("p");
+      aviso.textContent = "Este verbo não tem imperativo usual nesta página.";
+      destino.append(aviso);
+    } else {
+      destino.append(tabela("Imperativo", formas, imperativoPt(verbo), [
+        { pt: "tu", la: "tu" },
+        { pt: "vós", la: "vos" }
+      ]));
+    }
+  }
+  if (modo !== "imperativo") {
+    TEMPOS.filter((tempo) => modo === "todos" || tempo.modo === modo).forEach((tempo) => {
+      destino.append(tabela(tempo.nome, formasLatinas(verbo, tempo.chave, voz), portugues(verbo, tempo.chave, voz), sujeitosDaVoz(voz)));
+    });
+  }
+}
+
+const lista = document.getElementById("verbo");
+VERBOS.forEach((verbo, i) => lista.add(new Option(verbo.pt + " — " + verbo.partes.split(",")[0], String(i))));
+document.getElementById("formulario").addEventListener("change", atualizar);
+document.getElementById("formulario").addEventListener("submit", (evento) => evento.preventDefault());
+atualizar();
+</script>
+
+</body>
+</html>

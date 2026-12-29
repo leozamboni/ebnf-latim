@@ -9,6 +9,7 @@
 }
 
 * { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }
 
 body {
   max-width: 44rem;
@@ -31,6 +32,9 @@ nav.paginas {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.25rem 1.75rem;
+  width: min(53.5rem, calc(100vw - 2.5rem));
+  margin-left: 50%;
+  transform: translateX(-50%);
   padding-bottom: 0.6rem;
   border-bottom: 1px solid var(--filete);
   font-variant: small-caps;
@@ -92,6 +96,14 @@ button:disabled { cursor: default; }
 #glosa { margin: 0; color: var(--suave); text-align: center; }
 .passo { margin: 0.8rem 0; padding-left: 1rem; border-left: 2px solid var(--filete); }
 
+/* Conjugação */
+.conjugador { margin: 1.5rem 0 1rem; padding: 0.4rem 1.25rem 1.1rem; border: solid var(--tinta); border-width: 1px 0; }
+.conjugador label { display: grid; grid-template-columns: 12rem minmax(0, 1fr); align-items: center; gap: 0.4rem; margin: 0.45rem 0; }
+.conjugador label[hidden] { display: none; }
+.conjugador select { width: 100%; }
+#partes { margin: 0.8rem 0 0.2rem; font-style: italic; text-align: center; }
+#sentido { margin: 0; color: var(--suave); text-align: center; }
+
 /* Tradução */
 #resposta {
   width: 100%;
@@ -140,8 +152,8 @@ dd { margin: 0.1rem 0 0 1.5rem; overflow-wrap: anywhere; }
   .resumo, body > ul > li { text-align: left; }
   #jogo, #treino { padding-inline: 0; }
   #formulario p { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  #campos label, .montador label { grid-template-columns: 1fr; }
-  .montador { padding-inline: 0; }
+  #campos label, .montador label, .conjugador label { grid-template-columns: 1fr; }
+  .montador, .conjugador { padding-inline: 0; }
 }
 
 @media print {
